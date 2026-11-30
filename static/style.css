@@ -241,12 +241,3 @@ html:has(.lightbox:popover-open) { overflow: hidden; } /* stránka pod fotkou ne
 .stats dt { font-size: var(--step--1); color: var(--muted); }
 .stats dd { margin: 0; font-size: var(--step-1); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* 9. Listování mezi cestami ------------------------------------------------ */
-.pager {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-s);
-  width: min(100% - 2 * var(--gutter), var(--wide-width)); margin: var(--space-l) auto 0;
-}
-.pager a { display: block; padding: var(--space-s) 1rem; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
-.pager a:hover { border-color: var(--accent); }
-.pager span { display: block; font: var(--step--1)/1.5 var(--font-ui); color: var(--muted); }
-.pager .next { text-align: right; }
