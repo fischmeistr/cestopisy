@@ -6,7 +6,6 @@ category = "treky"
 summary = "Vymyšlený třídenní přechod, na kterém si vyzkoušíš, jak web vypadá."
 cover = "photos/hreben.jpg"
 cover_alt = "Zvlněný horský hřeben pod světlou oblohou"
-gpx = "track.gpx"
 tags = ["ukázka", "stan"]
 +++
 
