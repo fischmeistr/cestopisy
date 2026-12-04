@@ -7,18 +7,19 @@
 <meta name="description" content="Prašné cesty, brody a noci daleko od asfaltu.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../static/fonts.css">
 <link rel="stylesheet" href="../../static/style.css">
 </head>
-<body>
+<body class="vzhled-expedice">
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="../../index.html">Cestopisy</a>
+    <a class="brand" href="../../index.html">Cesto<span>pisy</span></a>
     <nav class="site-nav" aria-label="Hlavní navigace">
       <ul>
-        <li><a href="../../kategorie/treky/index.html">Treky</a></li>
         <li><a href="../../kategorie/offroad/index.html" aria-current="page">Offroad výpravy</a></li>
         <li><a href="../../kategorie/eskapady/index.html">Eskapády</a></li>
+        <li><a href="../../kategorie/treky/index.html">Treky</a></li>
         <li><a href="../../archiv/index.html">Archiv</a></li>
       </ul>
     </nav>
@@ -27,16 +28,33 @@
 <main id="obsah">
 <div class="wrap">
   <header class="page-head">
-    <h1>Offroad výpravy</h1>
-    <p class="lead">Prašné cesty, brody a noci daleko od asfaltu.</p>
+    <div>
+      <p class="meta kicker">Kategorie</p>
+      <h1>Offroad výpravy</h1>
+      <p class="lead">Prašné cesty, brody a noci daleko od asfaltu.</p>
+      <p class="meta count">1 cesta</p>
+      <div class="counters">
+      <p class="odometer"><span class="digits" aria-hidden="true"><span class="pad">0</span><span class="pad">0</span><span>3</span><span>1</span><span>2</span></span><span class="visually-hidden">312</span> <small>km ujeto celkem</small></p>
+      <p class="odometer days"><span class="digits" aria-hidden="true"><span class="pad">0</span><span class="pad">0</span><span>3</span></span><span class="visually-hidden">3</span> <small>dní na cestách</small></p>
+      </div>
+    </div>
+    <figure class="badge" aria-hidden="true">
+      <img src="../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg" srcset="../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-480.544bb45d51.jpg 480w, ../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg 960w, ../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-1600.7a9a959aad.jpg 1600w" sizes="(min-width: 64rem) 26rem, 80vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
+    </figure>
   </header>
+  <h2 class="trips-head">Všechny offroad výpravy</h2>
   <ul class="trips">
-    <li class="card">
+    <li class="card vzhled-expedice">
+      <span class="number" aria-hidden="true">01</span>
       <img src="../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg" srcset="../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-480.544bb45d51.jpg 480w, ../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg 960w, ../../cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-1600.7a9a959aad.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
       <div>
         <p class="meta"><time datetime="2026-10-17">17.–19. října 2026</time></p>
-        <h2 class="card-title"><a href="../../cesty/2026-10-ukazkova-offroad/index.html">Ukázková offroad výprava</a></h2>
+        <h3 class="card-title"><a href="../../cesty/2026-10-ukazkova-offroad/index.html">Ukázková offroad výprava</a></h3>
         <p class="summary">Vymyšlený třídenní okruh po štěrkových cestách, přes brod a sedlo. Slouží jen jako ukázka.</p>
+        <p class="stats">
+          <span><b>312</b> km</span>
+          <span><b>3</b> dny</span>
+        </p>
       </div>
     </li>
   </ul>
@@ -44,7 +62,8 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="meta">Cestopisy · Autor webu</p>
+    <p class="meta">Cestopisy · Libor Fischmeistr</p>
+    <p class="meta">Offroad výpravy</p>
   </div>
 </footer>
 </body>

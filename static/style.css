@@ -2,6 +2,10 @@
    Cestopisy
    1. Proměnné   2. Základ      3. Hlavička a patička   4. Přehledy
    5. Archiv     6. Stránka cesty   7. Fotky   8. Trasa
+   9. Úvod: dlaždice kategorií ve vzhledu své kategorie
+   Vzhledy kategorií (třída na <body>, pole „theme“ v categories.toml):
+   10. Polní deník (denik)   11. Expedice (expedice)   12. Eskapády (eskapady)
+   Úvod, archiv a kategorie bez vzhledu mají základní vzhled (1–8).
    ========================================================================== */
 
 /* 1. Proměnné -------------------------------------------------------------- */
@@ -9,14 +13,15 @@
   color-scheme: light dark;
 
   /* Barvy – světlý vzhled */
-  --bg:      #f3f5f1;
-  --surface: #ffffff;
-  --text:    #17211c;
-  --muted:   #4f5e55;
-  --accent:  #1b6445;
-  --line:    #d3dbd3;
+  --bg:      #f6f2ea;
+  --surface: #fffdf8;
+  --text:    #221e1a;
+  --muted:   #6a6157;
+  --accent:  #9a3a24;
+  --line:    #e0d7c8;
 
-  --font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-body: "Source Serif 4", "Iowan Old Style", Palatino, Georgia, serif;
+  --font-head: var(--font-body);
   --font-ui:   system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
@@ -39,12 +44,12 @@
 /* Barvy – tmavý vzhled (podle nastavení systému) */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:      #121815;
-    --surface: #1b231f;
-    --text:    #e2eae4;
-    --muted:   #9db0a4;
-    --accent:  #7fd3a8;
-    --line:    #2e3a33;
+    --bg:      #1a1815;
+    --surface: #24211d;
+    --text:    #ede7dd;
+    --muted:   #b0a698;
+    --accent:  #ef9a73;
+    --line:    #3a352e;
   }
 }
 
@@ -67,7 +72,7 @@ main { flex: 1; }
 
 img, svg { display: block; max-width: 100%; height: auto; }
 
-h1, h2, h3, h4 { line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 h1 { font-size: var(--step-3); margin: 0 0 var(--space-s); }
 h2 { font-size: var(--step-2); margin: var(--space-l) 0 var(--space-s); }
 h3 { font-size: var(--step-1); margin: var(--space-m) 0 var(--space-s); }
@@ -79,6 +84,8 @@ a:hover { text-decoration-thickness: 2px; }
 .wrap { width: min(100% - 2 * var(--gutter), var(--page-width)); margin-inline: auto; }
 .meta { margin: 0; font: var(--step--1)/1.5 var(--font-ui); color: var(--muted); }
 .lead { margin: var(--space-s) 0 0; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .skip { position: absolute; left: var(--gutter); top: -10rem; z-index: 1; padding: 0.5rem 1rem; background: var(--surface); }
 .skip:focus { top: 0.5rem; }
@@ -96,9 +103,16 @@ a:hover { text-decoration-thickness: 2px; }
 .site-nav a[aria-current] { border-color: var(--accent); }
 
 .site-footer { margin-top: var(--space-l); padding-block: var(--space-m); border-top: 1px solid var(--line); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem var(--space-m); }
 
 /* 4. Přehledy: úvodní stránka a kategorie ---------------------------------- */
 .page-head { max-width: var(--text-width); margin-block: var(--space-l) var(--space-m); }
+.page-head .kicker { margin-bottom: 0.4rem; }
+.page-head .odometer { margin: var(--space-s) 0 0; font: var(--step--1)/1.5 var(--font-ui); color: var(--muted); }
+.odometer .digits { font-weight: 700; color: var(--text); }
+.page-head .odometer.days { margin-top: 0; }
+.odometer .pad, .badge, .card .number { display: none; }
+.trips-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .empty { color: var(--muted); }
 .more { font: var(--step--1)/1.5 var(--font-ui); }
 
@@ -121,6 +135,8 @@ a:hover { text-decoration-thickness: 2px; }
 .card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
 .card-title { margin: 0.15rem 0 0.35rem; font-size: var(--step-1); }
 .card .summary { margin: 0; color: var(--muted); font-size: 0.95em; line-height: 1.55; }
+.card .stats { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0.5rem 0 0; font: var(--step--1)/1.5 var(--font-ui); color: var(--muted); }
+.card .stats b { color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* Celá karta i dlaždice kategorie je klikací, odkaz je jen v nadpisu */
 .card-title a, .category h3 a { color: var(--text); text-decoration: none; }
@@ -145,6 +161,15 @@ a:hover { text-decoration-thickness: 2px; }
 .trip-head { width: min(100% - 2 * var(--gutter), var(--text-width)); margin: var(--space-l) auto var(--space-m); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: var(--space-s) 0 0; padding: 0; list-style: none; font: var(--step--1)/1.4 var(--font-ui); }
 .tags li { padding: 0.15rem 0.6rem; border: 1px solid var(--line); border-radius: 2em; color: var(--muted); }
+/* Kilometry a dny pod úvodní fotkou */
+.trip-stats {
+  display: flex; flex-wrap: wrap; gap: var(--space-s) var(--space-l);
+  width: min(100% - 2 * var(--gutter), var(--text-width)); margin: calc(-1 * var(--space-m)) auto var(--space-l);
+  font: var(--step--1)/1.4 var(--font-ui);
+}
+.trip-stats dt { color: var(--muted); }
+.trip-stats dd { margin: 0; }
+.trip-stats b { font-size: var(--step-1); font-variant-numeric: tabular-nums; }
 .draft { display: inline-block; margin: 0; padding: 0.25rem 0.75rem; border: 2px dashed var(--accent); font: 700 var(--step--1)/1.5 var(--font-ui); }
 
 /* Text je v úzkém sloupci, fotky a galerie ho přesahují do šířky */
@@ -228,3 +253,261 @@ html:has(.lightbox:popover-open) { overflow: hidden; } /* stránka pod fotkou ne
 /* Mapa z Mapy.com (iframe) s pevným poměrem stran */
 .map { aspect-ratio: 3 / 2; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .map > * { display: block; width: 100%; height: 100%; border: 0; }
+
+/* 9. Úvod: dlaždice kategorií ve vzhledu své kategorie -------------------- */
+.category.vzhled-denik {
+  background: #f3ecdc radial-gradient(rgb(120 95 50 / 0.08) 1px, transparent 1px) 0 0 / 5px 5px;
+  border: 2px dashed rgb(43 38 32 / 0.35); color: #2b2620;
+}
+.category.vzhled-denik h3 { font: 700 2.1rem/1 "Caveat", cursive; }
+.category.vzhled-denik h3 a, .category.vzhled-denik:hover h3 a { color: #b3402a; }
+.category.vzhled-denik .description, .category.vzhled-denik .meta { color: #7a6f5f; }
+.category.vzhled-denik .meta { font-family: "IBM Plex Mono", monospace; }
+
+.category.vzhled-expedice {
+  background: #11161a url("vrstevnice.svg") 40% 40% / 900px auto; border-color: #2a343c; color: #e8e6df;
+}
+.category.vzhled-expedice h3 { font: 700 1.45rem/1.15 "Space Grotesk", sans-serif; }
+.category.vzhled-expedice h3 a, .category.vzhled-expedice:hover h3 a { color: #f4a52a; }
+.category.vzhled-expedice .description, .category.vzhled-expedice .meta { color: #a5b0b8; }
+.category.vzhled-expedice .description { font-family: "Space Grotesk", sans-serif; }
+.category.vzhled-expedice .meta { font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.category.vzhled-eskapady {
+  padding-top: calc(1rem + 9px); border: 2px solid #231d18; color: #231d18;
+  background: linear-gradient(#efc23f 0 3px, #e7862c 0 6px, #c8372d 0 9px, transparent 0) top / 100% 9px no-repeat, #f4ecdc;
+}
+.category.vzhled-eskapady h3 { font: 800 1.9rem/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.category.vzhled-eskapady h3 a { color: #231d18; }
+.category.vzhled-eskapady:hover h3 a { color: #c8372d; }
+.category.vzhled-eskapady .description { color: #6f6357; font-family: "Barlow", sans-serif; }
+.category.vzhled-eskapady .meta { color: #c8372d; font: 700 0.95rem "Barlow Condensed", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
+.category:is(.vzhled-denik, .vzhled-expedice, .vzhled-eskapady):hover { border-color: currentColor; }
+
+/* Kategorie u karty na úvodu nese barvy svého vzhledu */
+.card .meta span { padding: 0.05rem 0.5rem; border-radius: 2em; }
+.card.vzhled-denik .meta span { background: #f3e2d4; color: #b3402a; }
+.card.vzhled-expedice .meta span { background: #11161a; color: #f4a52a; }
+.card.vzhled-eskapady .meta span { background: #efc23f; color: #231d18; border-radius: 2px; }
+
+/* 10. Polní deník: papír, polaroidy, ručně psané nadpisy ------------------- */
+body.vzhled-denik {
+  color-scheme: light;
+  --bg: #f3ecdc; --surface: #fffdf7; --text: #2b2620; --muted: #7a6f5f;
+  --accent: #b3402a; --green: #3f5d45; --line: rgb(43 38 32 / 0.3);
+  --font-body: "Literata", Georgia, serif; --font-head: var(--font-body);
+  --font-ui: "IBM Plex Mono", ui-monospace, monospace; --font-hand: "Caveat", cursive;
+  background-image: radial-gradient(rgb(120 95 50 / 0.07) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+body.vzhled-denik .site-header { border-bottom: 2px dashed var(--line); }
+body.vzhled-denik .site-footer { border-top: 2px dashed var(--line); text-align: center; }
+body.vzhled-denik .brand { display: inline-block; font: 700 2.4rem/1 var(--font-hand); color: var(--accent); rotate: -2deg; }
+body.vzhled-denik .site-nav ul { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+body.vzhled-denik .site-nav a[aria-current] { border-color: var(--accent); }
+body.vzhled-denik .meta { text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+body.vzhled-denik .meta a { color: inherit; }
+body.vzhled-denik h1 { font-weight: 700; letter-spacing: -0.02em; }
+body.vzhled-denik .page-head .count { display: inline-block; margin-top: var(--space-m); padding: 0.35rem 0.8rem; border: 2px solid var(--accent); border-radius: 4px; rotate: -3deg; opacity: 0.85; }
+body.vzhled-denik :is(.prose > h2, .route h2) { font: 700 2.6rem/1 var(--font-hand); color: var(--green); letter-spacing: 0; }
+body.vzhled-denik .prose a { text-decoration: underline wavy; text-underline-offset: 0.25em; }
+body.vzhled-denik .tags li { padding: 0; border: 0; font: 600 1.5rem/1 var(--font-hand); color: var(--green); text-transform: none; }
+body.vzhled-denik .tags li::before { content: "#"; }
+body.vzhled-denik .prose > blockquote {
+  justify-self: start; padding: 1rem 1.5rem; border: 0; background: #fff7c9; rotate: -1deg;
+  font: 600 1.8rem/1.2 var(--font-hand); color: var(--text); box-shadow: 0 6px 16px rgb(60 40 10 / 0.12);
+}
+
+/* Fotky jako polaroidy */
+body.vzhled-denik :is(.hero, .prose > .figure, .gallery li, .card img) {
+  background: #fffdf7; box-shadow: 0 1px 1px rgb(0 0 0 / 0.06), 0 10px 28px rgb(60 40 10 / 0.18);
+}
+body.vzhled-denik :is(.hero img, .figure img, .gallery img, .card img) { border-radius: 0; }
+body.vzhled-denik .hero { position: relative; padding: 0.9rem 0.9rem 2.6rem; rotate: -0.6deg; }
+body.vzhled-denik .hero::before {
+  content: ""; position: absolute; top: -0.9rem; left: 50%; z-index: 1; width: 8rem; height: 1.9rem;
+  margin-left: -4rem; background: rgb(222 205 150 / 0.7); rotate: -3deg;
+}
+body.vzhled-denik .prose > .figure { padding: 0.8rem 0.8rem 0.6rem; rotate: 0.8deg; }
+body.vzhled-denik .prose > .figure:nth-of-type(even) { rotate: -0.8deg; }
+body.vzhled-denik :is(figcaption, .gallery .caption) { font: 600 1.45rem/1.2 var(--font-hand); color: var(--text); }
+body.vzhled-denik .prose > .gallery { gap: 1.1rem; }
+body.vzhled-denik .gallery li { padding: 0.5rem; }
+body.vzhled-denik .gallery li:nth-child(odd) { rotate: -1.5deg; }
+body.vzhled-denik .gallery li:nth-child(even) { rotate: 1.2deg; }
+body.vzhled-denik .card img { padding: 0.55rem; }
+body.vzhled-denik .trips .card:nth-child(3n+1) img { rotate: -1.4deg; }
+body.vzhled-denik .trips .card:nth-child(3n+2) img { rotate: 1deg; }
+body.vzhled-denik .card-title a { color: var(--text); }
+body.vzhled-denik .map { border: 2px solid var(--text); border-radius: 6px; }
+
+/* 11. Expedice: tmavý, vrstevnice ze skutečného terénu (static/vrstevnice.svg) */
+body.vzhled-expedice {
+  color-scheme: dark;
+  --bg: #11161a; --surface: #182026; --text: #e8e6df; --muted: #8d9aa3;
+  --accent: #f4a52a; --accent2: #7cc4a4; --line: #2a343c;
+  --font-body: "Source Serif 4", Georgia, serif; --font-head: "Space Grotesk", system-ui, sans-serif;
+  --font-ui: "JetBrains Mono", ui-monospace, monospace;
+  /* vrstevnice nahoře stránky, dolů se ztrácejí do pozadí */
+  background-image: linear-gradient(to bottom, rgb(17 22 26 / 0) 0, rgb(17 22 26 / 0.4) 28rem, var(--bg) 46rem), url("vrstevnice.svg");
+  background-repeat: no-repeat;
+  background-size: 100% 100%, max(100rem, 140vw) auto;
+  background-position: 0 0, 38% 0;
+}
+body.vzhled-expedice .brand { display: inline-block; font: 700 1.15rem/1 var(--font-head); letter-spacing: 0.04em; text-transform: uppercase; }
+body.vzhled-expedice .brand::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.6rem; vertical-align: 0.1em; background: var(--accent); rotate: 45deg; }
+body.vzhled-expedice .site-nav ul { gap: 0.25rem; }
+body.vzhled-expedice .site-nav a { padding: 0.45rem 0.8rem; border: 1px solid transparent; border-radius: 6px; color: var(--muted); }
+body.vzhled-expedice .site-nav a:hover { border-color: var(--line); color: var(--text); }
+body.vzhled-expedice .site-nav a[aria-current] { border-color: var(--line); background: var(--surface); color: var(--text); }
+body.vzhled-expedice .meta { text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+body.vzhled-expedice .meta a { color: inherit; }
+body.vzhled-expedice h1 { font-weight: 700; letter-spacing: -0.03em; }
+body.vzhled-expedice .lead { font-family: var(--font-head); }
+body.vzhled-expedice .page-head .count { margin-top: var(--space-s); color: var(--muted); }
+body.vzhled-expedice .tags li { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent2); border-color: rgb(124 196 164 / 0.4); }
+body.vzhled-expedice .hero img, .vzhled-expedice .prose img { border-radius: 8px; }
+body.vzhled-expedice .prose { color: #d7d5cd; counter-reset: obrazek; }
+body.vzhled-expedice .prose > h2 { display: flex; align-items: baseline; gap: 0.8rem; font-weight: 500; color: var(--text); }
+body.vzhled-expedice .prose > h2::before { content: "▲"; font-size: 0.45em; color: var(--accent); }
+body.vzhled-expedice .prose > blockquote { border-left: 2px solid var(--accent2); font: 500 1.35rem/1.4 var(--font-head); color: var(--text); }
+body.vzhled-expedice .prose a { color: var(--accent); }
+body.vzhled-expedice :is(figcaption, .gallery .caption) { font: 400 0.75rem/1.5 var(--font-ui); text-transform: uppercase; letter-spacing: 0.05em; }
+body.vzhled-expedice .prose > .figure figcaption::before { counter-increment: obrazek; content: "Obr. " counter(obrazek, decimal-leading-zero) " — "; color: var(--accent); }
+body.vzhled-expedice .route h2 { font: 500 0.85rem var(--font-ui); text-transform: uppercase; letter-spacing: 0.12em; }
+body.vzhled-expedice .map { border-radius: 8px; }
+
+/* Cesty v kategorii jako řádky deníku */
+body.vzhled-expedice .trips { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+body.vzhled-expedice .trips .card { flex-direction: row; align-items: center; gap: var(--space-m); padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+body.vzhled-expedice .trips .card img { flex: none; width: min(14rem, 35%); border-radius: 6px; }
+body.vzhled-expedice .card-title { font-weight: 500; }
+body.vzhled-expedice .card-title a { color: var(--text); }
+body.vzhled-expedice .card .summary { font-family: var(--font-head); }
+
+/* 12. Eskapády: retro kolo, barevné pruhy jako na rámu --------------------- */
+body.vzhled-eskapady {
+  color-scheme: light;
+  --bg: #f4ecdc; --surface: #fbf6ea; --text: #231d18; --muted: #6f6357;
+  --accent: #c8372d; --yellow: #efc23f; --orange: #e7862c; --blue: #2c5e83; --ink-line: #231d18; --line: #d9ccb3;
+  --stripes: linear-gradient(var(--yellow) 0 33.4%, var(--orange) 0 66.7%, var(--accent) 0);
+  --font-body: "Source Serif 4", Georgia, serif; --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-ui: "Barlow", system-ui, sans-serif;
+}
+body.vzhled-eskapady .site-header { padding-top: 14px; border-bottom: 0; background: var(--stripes) top / 100% 14px no-repeat; }
+body.vzhled-eskapady .site-footer { padding-top: calc(var(--space-m) + 9px); border-top: 0; background: var(--stripes) top / 100% 9px no-repeat; }
+body.vzhled-eskapady :is(.brand, .site-nav ul, .meta, .tags, figcaption, .gallery .caption, .card-title, .prose > h2, .route h2) {
+  font-family: var(--font-head); text-transform: uppercase;
+}
+body.vzhled-eskapady .brand { font-size: 1.8rem; font-weight: 800; letter-spacing: 0.02em; }
+body.vzhled-eskapady .site-nav ul { font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; }
+body.vzhled-eskapady .site-nav a { border-bottom-width: 3px; }
+body.vzhled-eskapady .site-nav a[aria-current] { color: var(--accent); }
+body.vzhled-eskapady .meta { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); }
+body.vzhled-eskapady .meta a { color: inherit; }
+body.vzhled-eskapady h1 { font: 800 clamp(3.2rem, 2rem + 6vw, 7.5rem)/0.88 var(--font-head); text-transform: uppercase; letter-spacing: -0.01em; }
+body.vzhled-eskapady .lead { font-family: var(--font-body); }
+body.vzhled-eskapady .page-head .count {
+  display: inline-block; margin-top: var(--space-m); padding: 0.2rem 0.7rem; border-radius: 3px;
+  background: var(--text); color: var(--bg); font-size: 1.3rem; letter-spacing: 0.08em;
+}
+body.vzhled-eskapady .tags li { border: 2px solid var(--ink-line); border-radius: 3px; background: var(--yellow); color: var(--text); font-weight: 700; letter-spacing: 0.08em; }
+body.vzhled-eskapady :is(.hero img, .prose img, .card img, .map) { border: 2px solid var(--ink-line); border-radius: 6px; }
+body.vzhled-eskapady .prose a { text-decoration-thickness: 2px; }
+body.vzhled-eskapady .prose > h2 { display: flex; align-items: center; gap: 0.8rem; font-weight: 800; }
+body.vzhled-eskapady .prose > h2::before { content: ""; flex: none; width: 1.6rem; height: 1.6rem; border: 5px solid var(--accent); border-radius: 50%; }
+body.vzhled-eskapady .prose > blockquote {
+  justify-self: start; padding: 0.9rem 1.4rem; border: 2px solid var(--ink-line); border-radius: 4px; rotate: -1deg;
+  background: var(--yellow); color: var(--text); font: italic 700 1.6rem/1.25 var(--font-head);
+}
+body.vzhled-eskapady :is(figcaption, .gallery .caption) { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.12em; color: var(--text); }
+body.vzhled-eskapady .route h2 { display: flex; align-items: center; gap: 1rem; font-weight: 800; }
+body.vzhled-eskapady .route h2::after { content: ""; flex: 1; height: 9px; background: var(--stripes); }
+
+/* Cesty v kategorii jako karty s rámečkem */
+body.vzhled-eskapady .trips .card { overflow: hidden; gap: 0; background: var(--surface); border: 2px solid var(--ink-line); border-radius: 6px; }
+body.vzhled-eskapady .trips .card img { border: 0; border-bottom: 2px solid var(--ink-line); border-radius: 0; }
+body.vzhled-eskapady .trips .card > div { padding: 1rem 1.2rem 1.2rem; }
+body.vzhled-eskapady .card-title { font-size: 1.9rem; font-weight: 800; line-height: 1.05; }
+body.vzhled-eskapady .card-title a { color: var(--text); }
+body.vzhled-eskapady .card .summary { font-family: var(--font-ui); }
+
+/* Logo, patička */
+body.vzhled-eskapady .site-footer .meta { color: var(--muted); font-size: 0.9rem; letter-spacing: 0.12em; }
+
+/* Hlavička kategorie: dvoubarevný nadpis, tachometr a kulatý odznak */
+body.vzhled-eskapady .page-head {
+  display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-l); align-items: center;
+  max-width: none; margin-block: var(--space-l) var(--space-m); padding-block: var(--space-m);
+}
+body.vzhled-eskapady .page-head .kicker { font-size: 0.95rem; letter-spacing: 0.2em; }
+body.vzhled-eskapady .page-head h1 { margin: 0.6rem 0 1.2rem; }
+body.vzhled-eskapady .page-head h1 em { color: var(--accent); }
+body.vzhled-eskapady .page-head .lead { max-width: 30em; font-size: 1.2rem; line-height: 1.6; }
+body.vzhled-eskapady .page-head:has(.odometer) .count { display: none; }
+body.vzhled-eskapady .counters { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0.6rem; margin-top: var(--space-m); }
+body.vzhled-eskapady .counters .odometer { display: contents; }
+body.vzhled-eskapady .odometer .digits { justify-self: end; }
+body.vzhled-eskapady .odometer .digits { display: flex; gap: 0.4rem; }
+body.vzhled-eskapady .odometer .digits span {
+  display: inline-block; min-width: 2.15rem; padding: 0.5rem 0.55rem; border-radius: 3px;
+  background: var(--text); color: var(--bg); font: 700 2.1rem/1 var(--font-head); text-align: center;
+}
+body.vzhled-eskapady .odometer .digits span:last-child { background: var(--accent); }
+body.vzhled-eskapady .odometer small {
+  font: 700 0.9rem var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+body.vzhled-eskapady .odometer.days .digits { gap: 0.3rem; }
+body.vzhled-eskapady .odometer.days .digits span { min-width: 1.55rem; padding: 0.35rem 0.4rem; font-size: 1.4rem; }
+body.vzhled-eskapady .badge {
+  position: relative; display: block; justify-self: end; width: 100%; max-width: 26rem; aspect-ratio: 1;
+  overflow: hidden; border: 3px solid var(--ink-line); border-radius: 50%; background: var(--surface);
+}
+body.vzhled-eskapady .badge img { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; }
+body.vzhled-eskapady .badge::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 14px var(--surface), inset 0 0 0 17px var(--ink-line);
+}
+body.vzhled-eskapady .badge::before {
+  content: "Na kole"; position: absolute; bottom: 2.1rem; left: 50%; z-index: 1; translate: -50% 0;
+  padding: 0.35rem 1.1rem; border: 2px solid var(--ink-line); background: var(--accent); color: #fff;
+  font: 800 1.1rem/1.2 var(--font-head); letter-spacing: 0.18em; text-transform: uppercase;
+}
+body.vzhled-eskapady .trips-head {
+  position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
+  display: flex; align-items: center; gap: 1.1rem; margin: var(--space-l) 0 var(--space-m);
+  font: 800 1.75rem/1.1 var(--font-head); letter-spacing: 0.04em; text-transform: uppercase;
+}
+body.vzhled-eskapady .trips-head::after { content: ""; flex: 1; height: 9px; background: var(--stripes); }
+@media (max-width: 50rem) {
+  body.vzhled-eskapady .page-head { grid-template-columns: 1fr; }
+  body.vzhled-eskapady .badge { justify-self: center; max-width: 19rem; }
+}
+
+/* Karty: číslo eskapády, kilometry a dny */
+body.vzhled-eskapady .trips { gap: var(--space-m); }
+body.vzhled-eskapady .trips .card img { aspect-ratio: 4 / 3; }
+body.vzhled-eskapady .trips .card > div { display: flex; flex: 1; flex-direction: column; gap: 0.4rem; }
+body.vzhled-eskapady .trips .card .summary { flex: 1; }
+body.vzhled-eskapady .card .number {
+  display: block; position: absolute; top: 0.75rem; left: 0.75rem; z-index: 1;
+  padding: 0.1rem 0.6rem; border: 2px solid var(--ink-line); background: var(--yellow);
+  font: 800 1.1rem/1.4 var(--font-head);
+}
+body.vzhled-eskapady .card .stats {
+  gap: 0 1.1rem; margin-top: 0.4rem; padding-top: 0.75rem; border-top: 2px dashed var(--line);
+  font: 700 0.95rem/1.4 var(--font-head); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text);
+}
+body.vzhled-eskapady .card .stats b { margin-right: 0.15rem; color: var(--blue); font-size: 1.25rem; }
+
+/* Stránka cesty: panel s kilometry a dny pod úvodní fotkou */
+body.vzhled-eskapady .trip-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0;
+  width: min(100% - 2 * var(--gutter), var(--wide-width)); margin-top: calc(-1 * var(--space-l) + 0.75rem);
+  border: 2px solid var(--ink-line); border-radius: 6px; background: var(--surface);
+}
+body.vzhled-eskapady .trip-stats div { padding: 1rem 1.4rem; border-right: 2px solid var(--ink-line); }
+body.vzhled-eskapady .trip-stats div:last-child { border-right: 0; }
+body.vzhled-eskapady .trip-stats dt { font: 700 0.8rem var(--font-head); letter-spacing: 0.16em; text-transform: uppercase; }
+body.vzhled-eskapady .trip-stats dd { font: 700 1.25rem var(--font-head); color: var(--muted); }
+body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 var(--font-head); color: var(--text); }

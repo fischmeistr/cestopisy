@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cestopisy</title>
-<meta name="description" content="Zápisky z cest po horách i mimo ně.">
+<meta name="description" content="Zápisky z cest po cestách necestách.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/fonts.css">
 <link rel="stylesheet" href="static/style.css">
 </head>
-<body>
+<body class="vzhled-zaklad">
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-current="page">Cestopisy</a>
+    <a class="brand" href="index.html" aria-current="page">Cesto<span>pisy</span></a>
     <nav class="site-nav" aria-label="Hlavní navigace">
       <ul>
-        <li><a href="kategorie/treky/index.html">Treky</a></li>
         <li><a href="kategorie/offroad/index.html">Offroad výpravy</a></li>
         <li><a href="kategorie/eskapady/index.html">Eskapády</a></li>
+        <li><a href="kategorie/treky/index.html">Treky</a></li>
         <li><a href="archiv/index.html">Archiv</a></li>
       </ul>
     </nav>
@@ -28,45 +29,68 @@
 <div class="wrap">
   <header class="page-head">
     <h1>Cestopisy</h1>
-    <p class="lead">Zápisky z cest po horách i mimo ně.</p>
+    <p class="lead">Zápisky z cest po cestách necestách.</p>
   </header>
   <section aria-labelledby="kategorie">
     <h2 id="kategorie">Kategorie</h2>
     <ul class="categories">
-      <li class="category">
-        <h3><a href="kategorie/treky/index.html">Treky</a></h3>
-        <p class="description">Pěší přechody s batohem.</p>
-        <p class="meta">1 cesta</p>
-      </li>
-      <li class="category">
+      <li class="category vzhled-expedice">
         <h3><a href="kategorie/offroad/index.html">Offroad výpravy</a></h3>
         <p class="description">Prašné cesty, brody a noci daleko od asfaltu.</p>
         <p class="meta">1 cesta</p>
       </li>
-      <li class="category">
+      <li class="category vzhled-eskapady">
         <h3><a href="kategorie/eskapady/index.html">Eskapády</a></h3>
-        <p class="description">Výpravy na kole Eska.</p>
-        <p class="meta">žádná cesta</p>
+        <p class="description">Výpravy na starém dobrém kole Eska. Bez karbonu, bez spěchu, s brašnami a mapou v kapse.</p>
+        <p class="meta">1 cesta</p>
+      </li>
+      <li class="category vzhled-denik">
+        <h3><a href="kategorie/treky/index.html">Treky</a></h3>
+        <p class="description">Pěší přechody s batohem.</p>
+        <p class="meta">1 cesta</p>
       </li>
     </ul>
   </section>
   <section aria-labelledby="nejnovejsi">
     <h2 id="nejnovejsi">Nejnovější cesty</h2>
   <ul class="trips">
-    <li class="card">
+    <li class="card vzhled-expedice">
+
       <img src="cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg" srcset="cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-480.544bb45d51.jpg 480w, cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg 960w, cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-1600.7a9a959aad.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
       <div>
         <p class="meta"><time datetime="2026-10-17">17.–19. října 2026</time> · <span>Offroad výpravy</span></p>
         <h3 class="card-title"><a href="cesty/2026-10-ukazkova-offroad/index.html">Ukázková offroad výprava</a></h3>
         <p class="summary">Vymyšlený třídenní okruh po štěrkových cestách, přes brod a sedlo. Slouží jen jako ukázka.</p>
+        <p class="stats">
+          <span><b>312</b> km</span>
+          <span><b>3</b> dny</span>
+        </p>
       </div>
     </li>
-    <li class="card">
+    <li class="card vzhled-denik">
+
       <img src="cesty/2026-09-ukazkova-hrebenovka/foto/hreben-960.89fd0cdd1d.jpg" srcset="cesty/2026-09-ukazkova-hrebenovka/foto/hreben-480.61a69f8314.jpg 480w, cesty/2026-09-ukazkova-hrebenovka/foto/hreben-960.89fd0cdd1d.jpg 960w, cesty/2026-09-ukazkova-hrebenovka/foto/hreben-1600.9c38c09db2.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
       <div>
         <p class="meta"><time datetime="2026-09-12">12.–14. září 2026</time> · <span>Treky</span></p>
         <h3 class="card-title"><a href="cesty/2026-09-ukazkova-hrebenovka/index.html">Ukázková hřebenovka</a></h3>
         <p class="summary">Vymyšlený třídenní přechod, na kterém si vyzkoušíš, jak web vypadá.</p>
+        <p class="stats">
+          <span><b>54</b> km</span>
+          <span><b>3</b> dny</span>
+        </p>
+      </div>
+    </li>
+    <li class="card vzhled-eskapady">
+
+      <img src="cesty/2026-08-ukazkova-eskapada/foto/udoli-960.c472dff92c.jpg" srcset="cesty/2026-08-ukazkova-eskapada/foto/udoli-480.379b5c720f.jpg 480w, cesty/2026-08-ukazkova-eskapada/foto/udoli-960.c472dff92c.jpg 960w, cesty/2026-08-ukazkova-eskapada/foto/udoli-1600.0671437471.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
+      <div>
+        <p class="meta"><time datetime="2026-08-14">14.–16. srpna 2026</time> · <span>Eskapády</span></p>
+        <h3 class="card-title"><a href="cesty/2026-08-ukazkova-eskapada/index.html">Ukázková eskapáda</a></h3>
+        <p class="summary">Vymyšlené tři dny na kole Eska podél vody, abys viděl, jak vypadají Eskapády.</p>
+        <p class="stats">
+          <span><b>142</b> km</span>
+          <span><b>3</b> dny</span>
+        </p>
       </div>
     </li>
   </ul>
@@ -76,7 +100,8 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="meta">Cestopisy · Autor webu</p>
+    <p class="meta">Cestopisy · Libor Fischmeistr</p>
+
   </div>
 </footer>
 </body>

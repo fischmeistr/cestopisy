@@ -7,18 +7,19 @@
 <meta name="description" content="Vymyšlený třídenní přechod, na kterém si vyzkoušíš, jak web vypadá.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../static/fonts.css">
 <link rel="stylesheet" href="../../static/style.css">
 </head>
-<body>
+<body class="vzhled-denik">
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="../../index.html">Cestopisy</a>
+    <a class="brand" href="../../index.html">Cesto<span>pisy</span></a>
     <nav class="site-nav" aria-label="Hlavní navigace">
       <ul>
-        <li><a href="../../kategorie/treky/index.html" aria-current="true">Treky</a></li>
         <li><a href="../../kategorie/offroad/index.html">Offroad výpravy</a></li>
         <li><a href="../../kategorie/eskapady/index.html">Eskapády</a></li>
+        <li><a href="../../kategorie/treky/index.html" aria-current="true">Treky</a></li>
         <li><a href="../../archiv/index.html">Archiv</a></li>
       </ul>
     </nav>
@@ -44,6 +45,10 @@
   <button type="button" class="next" popovertarget="foto-2" aria-label="Další fotka">›</button>
 </div>
   </figure>
+  <dl class="trip-stats">
+    <div><dt>Vzdálenost</dt><dd><b>54</b> km</dd></div>
+    <div><dt>Počet dní</dt><dd><b>3</b> dny</dd></div>
+  </dl>
   <div class="prose">
 <p>Tohle je <strong>ukázkový zápisek</strong>. Text, fotky i trasa jsou vymyšlené. Až přidáš
 první skutečnou cestu, celou tuhle složku smaž.</p>
@@ -127,7 +132,8 @@ popisek a není povinný.</p>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="meta">Cestopisy · Autor webu</p>
+    <p class="meta">Cestopisy · Libor Fischmeistr</p>
+    <p class="meta">Treky</p>
   </div>
 </footer>
 </body>
