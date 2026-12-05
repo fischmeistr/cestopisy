@@ -9,6 +9,7 @@ cover_alt = "Zelené údolí"
 tags = ["ukázka", "kolo"]
 km = 142
 dny = 3
+mapa = "mapa.webp"
 +++
 
 Tohle je ukázkový zápisek. Text, fotky i trasa jsou vymyšlené. Vyrazili jsme v pátek brzy ráno, brašny těžší, než bylo nutné.

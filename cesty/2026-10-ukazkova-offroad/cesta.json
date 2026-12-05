@@ -1,5 +1,5 @@
 {
- "verze": 4,
+ "verze": 6,
  "slug": "2026-10-ukazkova-offroad",
  "title": "Ukázková offroad výprava",
  "date": "2026-10-17",
@@ -50,7 +50,6 @@
   "tabor-480.a39a21e9aa.jpg",
   "tabor-960.2b85a99522.jpg"
  ],
- "map_url": "",
  "text_sha256": "2bb02d5c9c32d4131a80c5ec1e4e97188ecad2ef0039461cf1eb09425cdf40db",
  "km": 312,
  "dny": 3

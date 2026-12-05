@@ -1,5 +1,5 @@
 {
- "verze": 4,
+ "verze": 6,
  "slug": "2026-09-ukazkova-hrebenovka",
  "title": "Ukázková hřebenovka",
  "date": "2026-09-12",
@@ -55,7 +55,6 @@
   "vrchol-480.34f0f64e8a.jpg",
   "vrchol-960.ec5ecb1225.jpg"
  ],
- "map_url": "",
  "text_sha256": "37784bcc5ba31d3180bfdc35553cf3288f3f8073ea3f100cdc5b535355d7fa20",
  "km": 54,
  "dny": 3

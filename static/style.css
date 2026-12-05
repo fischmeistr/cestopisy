@@ -250,9 +250,17 @@ html:has(.lightbox:popover-open) { overflow: hidden; } /* stránka pod fotkou ne
 /* 8. Trasa ----------------------------------------------------------------- */
 .route { width: min(100% - 2 * var(--gutter), var(--wide-width)); margin: var(--space-l) auto 0; }
 
-/* Mapa z Mapy.com (iframe) s pevným poměrem stran */
-.map { aspect-ratio: 3 / 2; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.map > * { display: block; width: 100%; height: 100%; border: 0; }
+/* Hotová mapa trasy (mapa.webp z Route polisheru), zvětší se jako fotka */
+.map { overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.map img { display: block; width: 100%; height: auto; }
+/* Vložená mapa z Mapy.com (iframe) s pevným poměrem stran */
+.map-frame { aspect-ratio: 3 / 2; }
+.map-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.map-name { font-weight: 600; color: var(--text); }
+
+/* Denní mapy (bloky [[mapy]]): pod nadpisem dne v textu, nebo v mřížce pod mapou trasy */
+.prose > .map-figure { grid-column: wide; margin-block: var(--space-s) var(--space-l); }
+.route-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-m); margin-top: var(--space-m); }
 
 /* 9. Úvod: dlaždice kategorií ve vzhledu své kategorie -------------------- */
 .category.vzhled-denik {
@@ -340,6 +348,9 @@ body.vzhled-denik .trips .card:nth-child(3n+1) img { rotate: -1.4deg; }
 body.vzhled-denik .trips .card:nth-child(3n+2) img { rotate: 1deg; }
 body.vzhled-denik .card-title a { color: var(--text); }
 body.vzhled-denik .map { border: 2px solid var(--text); border-radius: 6px; }
+body.vzhled-denik .map-name { color: var(--green); }
+body.vzhled-denik .route-maps .map-figure:nth-child(odd) { rotate: -0.6deg; }
+body.vzhled-denik .route-maps .map-figure:nth-child(even) { rotate: 0.6deg; }
 
 /* 11. Expedice: tmavý, vrstevnice ze skutečného terénu (static/vrstevnice.svg) */
 body.vzhled-expedice {
@@ -376,6 +387,8 @@ body.vzhled-expedice :is(figcaption, .gallery .caption) { font: 400 0.75rem/1.5 
 body.vzhled-expedice .prose > .figure figcaption::before { counter-increment: obrazek; content: "Obr. " counter(obrazek, decimal-leading-zero) " — "; color: var(--accent); }
 body.vzhled-expedice .route h2 { font: 500 0.85rem var(--font-ui); text-transform: uppercase; letter-spacing: 0.12em; }
 body.vzhled-expedice .map { border-radius: 8px; }
+body.vzhled-expedice .map-name { font-weight: 500; color: var(--accent); }
+body.vzhled-expedice .route-maps { gap: var(--space-s); }
 
 /* Cesty v kategorii jako řádky deníku */
 body.vzhled-expedice .trips { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
@@ -423,6 +436,8 @@ body.vzhled-eskapady .prose > blockquote {
 body.vzhled-eskapady :is(figcaption, .gallery .caption) { font-weight: 700; font-size: 0.9rem; letter-spacing: 0.12em; color: var(--text); }
 body.vzhled-eskapady .route h2 { display: flex; align-items: center; gap: 1rem; font-weight: 800; }
 body.vzhled-eskapady .route h2::after { content: ""; flex: 1; height: 9px; background: var(--stripes); }
+body.vzhled-eskapady .map img { border: 0; border-radius: 0; } /* rámeček má už .map */
+body.vzhled-eskapady .map-name { color: var(--accent); }
 
 /* Cesty v kategorii jako karty s rámečkem */
 body.vzhled-eskapady .trips .card { overflow: hidden; gap: 0; background: var(--surface); border: 2px solid var(--ink-line); border-radius: 6px; }
