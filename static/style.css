@@ -107,7 +107,6 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* 4. Přehledy: úvodní stránka a kategorie ---------------------------------- */
 .page-head { max-width: var(--text-width); margin-block: var(--space-l) var(--space-m); }
-.page-head .kicker { margin-bottom: 0.4rem; }
 .page-head .odometer { margin: var(--space-s) 0 0; font: var(--step--1)/1.5 var(--font-ui); color: var(--muted); }
 .odometer .digits { font-weight: 700; color: var(--text); }
 .page-head .odometer.days { margin-top: 0; }
@@ -455,7 +454,6 @@ body.vzhled-eskapady .page-head {
   display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-l); align-items: center;
   max-width: none; margin-block: var(--space-l) var(--space-m); padding-block: var(--space-m);
 }
-body.vzhled-eskapady .page-head .kicker { font-size: 0.95rem; letter-spacing: 0.2em; }
 body.vzhled-eskapady .page-head h1 { margin: 0.6rem 0 1.2rem; }
 body.vzhled-eskapady .page-head h1 em { color: var(--accent); }
 body.vzhled-eskapady .page-head .lead { max-width: 30em; font-size: 1.2rem; line-height: 1.6; }
