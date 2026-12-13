@@ -10,6 +10,19 @@ mapa = "mapa.webp"
 km = 28
 dny = 3
 tags = ["Žďárské vrchy", "Vysočina", "vlakem", "pod širákem"]
+[[mapy]]
+nazev = "Den 1"
+mapa = "den1.webp"
+nadpis = "Den 1."
+[[mapy]]
+nazev = "Den 2"
+mapa = "den2.webp"
+nadpis = "Den 2."
+[[mapy]]
+nazev = "Den 3"
+mapa = "den3.webp"
+nadpis = "Den 3."
+ 
 +++
 
 Po docela dlouhé době se nám podařilo najít termín, který vyhovoval jak mě, tak Honzovi a Dušanovi. Ovšem docela nám trvalo, než jsme vybrali cíl naší cesty. Honza chtěl do Rychlebek, což vlastně i já s Dušanem, ale vzhledem k tomu, že jsme měli jen tři dny, tak to bylo nereálné. Stejně tak Novohradky, nebo Třeboňsko. Tyto destinace by sice byly ok na tři dny, ale zase by byly nesmyslně daleko pro Dušana. Do hledání jsem zapojil i kamaráda, který má díky zálibě v hradech projetou skoro celou republiku. Dal mi nějaké dobré tipy, ale narážely na limity. Jako třeba, že šlo o národní přírodní rezervaci, takže nepřipadalo v úvahu, abychom tam spali na divoko. Pak mi ale přišly na mysl Žďárské vrchy. Tam jsme sice byli s Dušanem v roce 2022, ale vlastně jsme si z toho moc nepamatovali. Ovšem šli jsme to čtyři dny. Proto jsem vymyslel, že to půjdeme v opačném směru a poněkud zkrácené. S Honzou jsme se domluvili, že pojedeme čistě vlakem už ze Slaného. Dopředu jsem tedy nakoupil jízdenky a zarezervoval místa ve vlacích.

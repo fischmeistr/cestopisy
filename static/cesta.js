@@ -1,0 +1,303 @@
+// Stránka cesty na širokém monitoru:
+// - v obsahu zvýrazní den, který čtenář právě čte,
+// - u cesty s denními mapami ukáže v levém panelu mapu tohoto dne,
+// - na ultrawide monitoru (style.css, sekce 14) je cesta pás sloupců:
+//   kolečko myši a klávesy ho posouvají do strany, panel ukazuje, kolik je přečteno,
+//   a kde není mapa dne, ukazuje mapu celé trasy (je-li obrázek); u cesty s galeriemi
+//   přepínače v panelu volí mapu nebo galerii, celé cesty nebo čteného dne.
+// Bez skriptu je obsah jen seznam odkazů, mapy zůstanou pod nadpisy dnů
+// a pás jde posouvat vodorovně (touchpad, Shift + kolečko, posuvník).
+(() => {
+  const article = document.querySelector(".trip");
+  const prose = article?.querySelector(".trip-content > .prose");
+  if (!prose) return;
+  const ultra = matchMedia("(min-width: 140rem) and (min-aspect-ratio: 21/10)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const days = [...prose.querySelectorAll(":scope > h2[id]")];
+  // Oddíly obsahu v pořadí na stránce: úvod, dny, mapa trasy (je-li).
+  const route = article.querySelector(".route h2[id]");
+  const allSections = [article, ...days, ...(route ? [route] : [])];
+  // Skrytý oddíl (Trasa na ultrawide, když je její mapa v panelu) se nepočítá.
+  const shown = (element) => element === article || element.getClientRects().length > 0;
+  const visibleSections = () => allSections.filter(shown);
+  const links = new Map([...article.querySelectorAll(".toc a")]
+    .map((link) => [link.getAttribute("href").slice(1), link]));
+
+  // Mapy dnů: kopie mapy (obrázek nebo vložená mapa) do levého panelu.
+  // Zvětšení zůstává v textu, tlačítko v panelu otevírá stejný dialog.
+  const maps = new Map();
+  const panel = article.querySelector(".trip-panel");
+  const holder = document.createElement("div");
+  holder.className = "panel-maps";
+  const copyMap = (figure, text) => {
+    const copy = document.createElement("figure");
+    copy.className = "panel-map";
+    for (const part of figure.querySelectorAll(":scope > .map, :scope > figcaption")) {
+      copy.append(part.cloneNode(true));
+    }
+    const label = document.createElement("p");
+    label.className = "panel-day";
+    label.textContent = text;
+    copy.prepend(label);
+    holder.append(copy);
+    return copy;
+  };
+  if (article.classList.contains("rozvrzeni-mapy")) {
+    for (const day of days) {
+      const figure = day.nextElementSibling;
+      if (figure?.classList.contains("map-figure")) maps.set(day.id, copyMap(figure, day.textContent));
+    }
+    document.documentElement.classList.add("denni-mapy");
+  }
+  // Mapa celé trasy (jen obrázek, vložená mapa by se načítala dvakrát): na ultrawide
+  // v panelu všude, kde není mapa dne, místo úvodní fotky.
+  const routeFigure = article.querySelector(".route > .map-figure:has(.map img)");
+  const overall = routeFigure ? copyMap(routeFigure, "Celá trasa") : null;
+  overall?.classList.add("celkova");
+  // Na ultrawide je pak mapa na konci zbytečná: style.css ji skryje (dialog zvětšení
+  // zůstává, otevírá ho tlačítko v panelu), a když v Trase nic jiného není, i celý oddíl.
+  routeFigure?.classList.add("v-panelu");
+  if (routeFigure && !routeFigure.parentElement.querySelector(".route-maps")) {
+    routeFigure.parentElement.classList.add("jen-celkova");
+  }
+
+  // Galerie v panelu (jen ultrawide): náhledy fotek čteného dne, nebo všech fotek cesty.
+  // Galerie z textu se pak schovají (style.css), jejich zvětšení otevírají náhledy v panelu.
+  // Nabízí se jen u cesty, která nějakou galerii má; úvodní fotka patří do všech fotek.
+  const galleries = new Map();
+  const copyPhotos = (buttons, text) => {
+    const copy = document.createElement("figure");
+    copy.className = "panel-map panel-gallery";
+    const label = document.createElement("p");
+    label.className = "panel-day";
+    label.textContent = text;
+    const grid = document.createElement("ul");
+    grid.className = "panel-grid";
+    for (const button of buttons) {
+      const item = document.createElement("li");
+      const thumb = button.cloneNode(true);
+      const img = thumb.querySelector("img");
+      img.sizes = "12rem";
+      img.loading = "lazy";
+      item.append(thumb);
+      grid.append(item);
+    }
+    copy.append(label, grid);
+    holder.append(copy);
+    return copy;
+  };
+  const photoParts = [...(article.querySelector(".trip-intro")?.children ?? []), ...prose.children];
+  const photosOf = (part) => part.querySelectorAll(":scope.figure > .zoom, :scope.gallery > li > .zoom");
+  let overallGallery = null;
+  if (photoParts.some((part) => part.classList.contains("gallery"))) {
+    // Denní galerie: všechny fotky dne (z galerií i samostatné, ty ale zůstanou i v textu).
+    const byDay = new Map();
+    const all = [...article.querySelectorAll(".trip-panel .hero .zoom")];
+    let day = article;
+    for (const part of photoParts) {
+      if (days.includes(part)) day = part;
+      const photos = [...photosOf(part)];
+      if (!photos.length) continue;
+      if (part.classList.contains("gallery")) part.classList.add("v-panelu");
+      if (!byDay.has(day)) byDay.set(day, []);
+      byDay.get(day).push(...photos);
+      all.push(...photos);
+    }
+    for (const [section, buttons] of byDay) {
+      galleries.set(section.id, copyPhotos(buttons, section === article ? "Úvod" : section.textContent));
+    }
+    overallGallery = copyPhotos(all, "Všechny fotky");
+  }
+  if (panel && holder.children.length) panel.prepend(holder);
+
+  // Přepínače nahoře v panelu (jen ultrawide): Mapa / Galerie a Celá cesta / Den.
+  // Nabídne se jen to, co cesta má; volba platí i při čtení dalších dnů.
+  const offer = {
+    mapa: { cela: Boolean(overall), den: maps.size > 0 },
+    galerie: { cela: Boolean(overallGallery), den: galleries.size > 0 },
+  };
+  const hasMode = (m) => offer[m].cela || offer[m].den;
+  const choice = { mode: hasMode("mapa") ? "mapa" : "galerie", scope: "den" };
+  const switches = document.createElement("div");
+  switches.className = "panel-switch";
+  const makeGroup = (key, options, label) => {
+    const group = document.createElement("div");
+    group.className = "panel-switch-group";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", label);
+    for (const [value, text] of options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.key = key;
+      button.dataset.value = value;
+      button.textContent = text;
+      button.addEventListener("click", () => {
+        choice[key] = value;
+        current = null;
+        update();
+      });
+      group.append(button);
+    }
+    switches.append(group);
+    return group;
+  };
+  // Mapa / Galerie je vpravo, aby nepřeskakovala, když se Celá cesta / Den skryje.
+  const scopeGroup = makeGroup("scope", [["cela", "Celá cesta"], ["den", "Den"]], "Pro jakou část cesty");
+  const modeGroup = makeGroup("mode", [["mapa", "Mapa"], ["galerie", "Galerie"]], "Co ukázat v panelu");
+  const useSwitch = panel && (hasMode("galerie") || (offer.mapa.cela && offer.mapa.den));
+  if (useSwitch) {
+    panel.prepend(switches);
+    panel.classList.add("s-prepinacem");
+  }
+  const refreshSwitch = () => {
+    if (!useSwitch) return;
+    if (!hasMode(choice.mode)) choice.mode = choice.mode === "mapa" ? "galerie" : "mapa";
+    const scopes = offer[choice.mode];
+    const scope = scopes[choice.scope] ? choice.scope : choice.scope === "den" ? "cela" : "den";
+    for (const button of switches.querySelectorAll("button")) {
+      const { key, value } = button.dataset;
+      button.hidden = key === "mode" ? !hasMode(value) : !scopes[value];
+      button.setAttribute("aria-pressed", String(key === "mode" ? value === choice.mode : value === scope));
+    }
+    modeGroup.hidden = !hasMode("mapa") || !hasMode("galerie");
+    scopeGroup.hidden = !(scopes.cela && scopes.den);
+    return scope;
+  };
+
+  // Ukazatel, kolik z pásu je přečteno (vidět jen na ultrawide).
+  const progress = document.createElement("div");
+  progress.className = "trip-progress";
+  progress.setAttribute("aria-hidden", "true");
+  progress.append(document.createElement("span"));
+  panel?.append(progress);
+
+  // Šířka pásu, kterou nezakrývá obsah a panel vlevo.
+  const stripStart = () => (panel ? panel.getBoundingClientRect().right : article.getBoundingClientRect().left);
+  const stripWidth = () => article.getBoundingClientRect().right - stripStart();
+
+  let current = null;
+  const update = () => {
+    // Aktuální je poslední oddíl, jehož nadpis je v horní třetině okna (jinak úvod);
+    // v pásu ultrawide ten, jehož nadpis je v levé pětině viditelného textu.
+    const wide = ultra.matches;
+    const range = article.scrollWidth - article.clientWidth;
+    const limit = wide ? stripStart() + stripWidth() * 0.2 : innerHeight * 0.33;
+    let active = article;
+    for (const section of visibleSections().slice(1)) {
+      const box = section.getBoundingClientRect();
+      if ((wide ? box.left : box.top) < limit) active = section;
+      else break;
+    }
+    progress.firstChild.style.width = wide && range > 0 ? `${(100 * article.scrollLeft) / range}%` : "0";
+    if (active === current) return;
+    current = active;
+    for (const [id, link] of links) {
+      if (id === active.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    // Mapa čteného dne; v úvodu, u dne bez mapy a u oddílu Trasa úvodní fotka,
+    // na ultrawide mapa celé trasy, je-li.
+    let visible = maps.get(active.id) ?? (wide ? overall : null);
+    if (wide && useSwitch) {
+      const scope = refreshSwitch();
+      if (choice.mode === "galerie") {
+        visible = scope === "cela" ? overallGallery : galleries.get(active.id) ?? null;
+      } else if (scope === "cela") visible = overall;
+    }
+    for (const map of holder.children) map.classList.toggle("zobrazena", map === visible);
+    panel?.classList.toggle("s-mapou", Boolean(visible));
+  };
+
+  // Ultrawide: za posledním oddílem nechá tolik místa, aby šel i ten posunout
+  // až k panelu (pás se jinak zastaví, jakmile je vidět konec textu).
+  const content = article.querySelector(".trip-content");
+  // Mezera mezi panelem a začátkem oddílu: půlka mezery mezi sloupci, takže čára
+  // před oddílem (oddělovač sloupců) se schová právě za okraj panelu.
+  const gap = () => (content ? parseFloat(getComputedStyle(content).columnGap) / 2 - 1 : 0) || 0;
+  const fit = () => {
+    if (!content) return;
+    content.style.marginRight = "";
+    if (!ultra.matches) return;
+    const box = content.getBoundingClientRect();
+    let right = box.right;
+    for (const part of content.querySelectorAll(":scope > .prose > *, :scope > .route > *")) {
+      if (part.getClientRects().length) right = Math.max(right, part.getBoundingClientRect().right);
+    }
+    const last = visibleSections().at(-1);
+    const shift = last === article ? 0 : last.getBoundingClientRect().left - stripStart() - gap();
+    const end = Math.max(right + gap(), article.getBoundingClientRect().right + shift);
+    content.style.marginRight = `${Math.max(0, end - box.right)}px`;
+  };
+
+  let pending = false;
+  const schedule = () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; update(); });
+  };
+  addEventListener("scroll", schedule, { passive: true });
+  article.addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", () => { fit(); update(); });
+  ultra.addEventListener("change", () => { current = null; fit(); update(); });
+
+  // Ultrawide: odkaz z obsahu posune pás tak, aby oddíl začínal hned vedle panelu
+  // (prohlížeč by ho jen nejkratší cestou dostal někam do okna).
+  const reveal = (id, smooth) => {
+    const target = id === article.id ? null : document.getElementById(id);
+    if (id !== article.id && !(target && shown(target))) return false;
+    const left = target ? article.scrollLeft + target.getBoundingClientRect().left - stripStart() - gap() : 0;
+    article.scrollTo({ left, behavior: smooth && !calm.matches ? "smooth" : "auto" });
+    return true;
+  };
+  article.addEventListener("click", (event) => {
+    const link = event.target.closest(".toc a");
+    if (!link || !ultra.matches) return;
+    const id = link.getAttribute("href").slice(1);
+    if (!reveal(id, true)) return;
+    event.preventDefault();
+    history.replaceState(null, "", `#${id}`);
+  });
+
+  // Ultrawide: svislé kolečko myši posouvá pás do strany.
+  article.addEventListener("wheel", (event) => {
+    if (!ultra.matches || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    // Svisle posouvatelné části (náhledy v panelu, dlouhý úvod) se posouvají samy.
+    for (let box = event.target; box && box !== article; box = box.parentElement) {
+      if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+      const room = event.deltaY > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
+      if (room > 1) return;
+    }
+    const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? stripWidth() : 1;
+    article.scrollLeft += event.deltaY * unit;
+    event.preventDefault();
+  }, { passive: false });
+
+  // Ultrawide: klávesy pro posun o kus nebo o celou šířku textu.
+  addEventListener("keydown", (event) => {
+    if (!ultra.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (document.querySelector(".lightbox:popover-open")) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (event.key === " " && event.target.closest?.("button, a, summary")) return; // mezerník stiskne tlačítko
+    const page = stripWidth() * 0.9;
+    const steps = {
+      ArrowDown: 100, ArrowRight: 100, ArrowUp: -100, ArrowLeft: -100,
+      PageDown: page, PageUp: -page, " ": event.shiftKey ? -page : page,
+      Home: -article.scrollWidth, End: article.scrollWidth,
+    };
+    if (!(event.key in steps)) return;
+    article.scrollBy({ left: steps[event.key], behavior: calm.matches ? "auto" : "smooth" });
+    event.preventDefault();
+  });
+
+  // Odkaz s kotvou (#den-3): po načtení písem se sloupce přeskládají, proto znovu.
+  fit();
+  const id = location.hash ? decodeURIComponent(location.hash.slice(1)) : "";
+  if (ultra.matches && id) reveal(id, false);
+  document.fonts?.ready.then(() => {
+    fit();
+    if (ultra.matches && id) reveal(id, false);
+    current = null;
+    update();
+  });
+  update();
+})();

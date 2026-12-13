@@ -35,7 +35,9 @@ for (const box of document.querySelectorAll(".lightbox")) {
     box.style.animation = ""; // příští otevření z náhledu zase s prolnutím
     if (!document.querySelector(".lightbox:popover-open")) {
       // Po zavření se vrátit na náhled naposledy zobrazené fotky.
-      const thumb = document.querySelector(`.zoom[popovertarget="${box.id}"]`);
+      // (Náhled může být i v panelu, když je galerie z textu schovaná; bere se viditelný.)
+      const thumb = [...document.querySelectorAll(`.zoom[popovertarget="${box.id}"]`)]
+        .find((button) => button.getClientRects().length);
       thumb?.focus({ preventScroll: true });
       thumb?.scrollIntoView({ block: "nearest" });
     }
