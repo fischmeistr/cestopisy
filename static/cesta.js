@@ -1,23 +1,25 @@
-// Stránka cesty na širokém monitoru:
+// Stránka cesty na širokém monitoru (style.css, sekce 13):
 // - v obsahu zvýrazní den, který čtenář právě čte,
-// - u cesty s denními mapami ukáže v levém panelu mapu tohoto dne,
-// - na ultrawide monitoru (style.css, sekce 14) je cesta pás sloupců:
-//   kolečko myši a klávesy ho posouvají do strany, panel ukazuje, kolik je přečteno,
-//   a kde není mapa dne, ukazuje mapu celé trasy (je-li obrázek); u cesty s galeriemi
-//   přepínače v panelu volí mapu nebo galerii, celé cesty nebo čteného dne.
-// Bez skriptu je obsah jen seznam odkazů, mapy zůstanou pod nadpisy dnů
+// - v levém panelu ukáže mapu čteného dne, jinak mapu celé trasy (je-li obrázek),
+//   jinak úvodní fotku; u cesty s galeriemi přepínače v panelu volí mapu nebo
+//   galerii, celé cesty nebo čteného dne,
+// - na ultrawide monitoru (sekce 14) je cesta pás sloupců: kolečko myši a klávesy
+//   ho posouvají do strany a panel ukazuje, kolik je přečteno.
+// Bez skriptu je obsah jen seznam odkazů, mapy a galerie zůstanou v textu
 // a pás jde posouvat vodorovně (touchpad, Shift + kolečko, posuvník).
 (() => {
   const article = document.querySelector(".trip");
   const prose = article?.querySelector(".trip-content > .prose");
   if (!prose) return;
   const ultra = matchMedia("(min-width: 140rem) and (min-aspect-ratio: 21/10)");
+  // Od širokého monitoru (style.css, sekce 13) je vlevo panel s mapou, galerií nebo úvodní fotkou.
+  const side = matchMedia("(min-width: 90rem)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const days = [...prose.querySelectorAll(":scope > h2[id]")];
   // Oddíly obsahu v pořadí na stránce: úvod, dny, mapa trasy (je-li).
   const route = article.querySelector(".route h2[id]");
   const allSections = [article, ...days, ...(route ? [route] : [])];
-  // Skrytý oddíl (Trasa na ultrawide, když je její mapa v panelu) se nepočítá.
+  // Skrytý oddíl (Trasa, když je její mapa v panelu) se nepočítá.
   const shown = (element) => element === article || element.getClientRects().length > 0;
   const visibleSections = () => allSections.filter(shown);
   const links = new Map([...article.querySelectorAll(".toc a")]
@@ -32,6 +34,9 @@
   const copyMap = (figure, text) => {
     const copy = document.createElement("figure");
     copy.className = "panel-map";
+    // Poměr stran obrázku mapy: style.css podle něj zmenší rámeček i s mapou.
+    const img = figure.querySelector(".map img");
+    if (img?.width && img?.height) copy.style.setProperty("--r", img.width / img.height);
     for (const part of figure.querySelectorAll(":scope > .map, :scope > figcaption")) {
       copy.append(part.cloneNode(true));
     }
@@ -49,19 +54,19 @@
     }
     document.documentElement.classList.add("denni-mapy");
   }
-  // Mapa celé trasy (jen obrázek, vložená mapa by se načítala dvakrát): na ultrawide
+  // Mapa celé trasy (jen obrázek, vložená mapa by se načítala dvakrát): na širokém monitoru
   // v panelu všude, kde není mapa dne, místo úvodní fotky.
   const routeFigure = article.querySelector(".route > .map-figure:has(.map img)");
   const overall = routeFigure ? copyMap(routeFigure, "Celá trasa") : null;
   overall?.classList.add("celkova");
-  // Na ultrawide je pak mapa na konci zbytečná: style.css ji skryje (dialog zvětšení
+  // Pak je mapa na konci zbytečná: style.css ji skryje (dialog zvětšení
   // zůstává, otevírá ho tlačítko v panelu), a když v Trase nic jiného není, i celý oddíl.
   routeFigure?.classList.add("v-panelu");
   if (routeFigure && !routeFigure.parentElement.querySelector(".route-maps")) {
     routeFigure.parentElement.classList.add("jen-celkova");
   }
 
-  // Galerie v panelu (jen ultrawide): náhledy fotek čteného dne, nebo všech fotek cesty.
+  // Galerie v panelu (od širokého monitoru): náhledy fotek čteného dne, nebo všech fotek cesty.
   // Galerie z textu se pak schovají (style.css), jejich zvětšení otevírají náhledy v panelu.
   // Nabízí se jen u cesty, která nějakou galerii má; úvodní fotka patří do všech fotek.
   const galleries = new Map();
@@ -110,7 +115,7 @@
   }
   if (panel && holder.children.length) panel.prepend(holder);
 
-  // Přepínače nahoře v panelu (jen ultrawide): Mapa / Galerie a Celá cesta / Den.
+  // Přepínače nahoře v panelu (od širokého monitoru): Mapa / Galerie a Celá cesta / Den.
   // Nabídne se jen to, co cesta má; volba platí i při čtení dalších dnů.
   const offer = {
     mapa: { cela: Boolean(overall), den: maps.size > 0 },
@@ -196,9 +201,9 @@
       else link.removeAttribute("aria-current");
     }
     // Mapa čteného dne; v úvodu, u dne bez mapy a u oddílu Trasa úvodní fotka,
-    // na ultrawide mapa celé trasy, je-li.
-    let visible = maps.get(active.id) ?? (wide ? overall : null);
-    if (wide && useSwitch) {
+    // od širokého monitoru mapa celé trasy, je-li.
+    let visible = maps.get(active.id) ?? (side.matches ? overall : null);
+    if (side.matches && useSwitch) {
       const scope = refreshSwitch();
       if (choice.mode === "galerie") {
         visible = scope === "cela" ? overallGallery : galleries.get(active.id) ?? null;
@@ -214,13 +219,22 @@
   // Mezera mezi panelem a začátkem oddílu: půlka mezery mezi sloupci, takže čára
   // před oddílem (oddělovač sloupců) se schová právě za okraj panelu.
   const gap = () => (content ? parseFloat(getComputedStyle(content).columnGap) / 2 - 1 : 0) || 0;
+  // Svisle (široký monitor) stejně: pod posledním oddílem tolik místa, aby dojel nahoru.
   const fit = () => {
     if (!content) return;
     content.style.marginRight = "";
+    content.style.marginBottom = "";
+    if (side.matches && !ultra.matches) {
+      const last = visibleSections().at(-1);
+      if (last === article) return;
+      const need = last.getBoundingClientRect().top + scrollY + innerHeight - document.documentElement.scrollHeight;
+      content.style.marginBottom = `${Math.max(0, need)}px`;
+      return;
+    }
     if (!ultra.matches) return;
     const box = content.getBoundingClientRect();
     let right = box.right;
-    for (const part of content.querySelectorAll(":scope > .prose > *, :scope > .route > *")) {
+    for (const part of content.querySelectorAll(":scope > :not(.prose, .route), :scope > .prose > *, :scope > .route > *")) {
       if (part.getClientRects().length) right = Math.max(right, part.getBoundingClientRect().right);
     }
     const last = visibleSections().at(-1);
@@ -237,8 +251,26 @@
   };
   addEventListener("scroll", schedule, { passive: true });
   article.addEventListener("scroll", schedule, { passive: true });
+  // Ultrawide: hlavička, km/dny a úvod jdou na začátek pásu, aby úvod pokračoval
+  // do dalšího sloupce jako text dnů (bez skriptu je úvod pod hlavičkou a posouvá se).
+  const lead = [".trip-head", ".trip-stats", ".trip-intro"]
+    .map((selector) => article.querySelector(`:scope > ${selector}`)).filter(Boolean);
+  const placeLead = () => {
+    if (!content || !panel) return;
+    const inStrip = ultra.matches;
+    if (inStrip === article.classList.contains("uvod-v-pasu")) return;
+    article.classList.toggle("uvod-v-pasu", inStrip);
+    if (inStrip) content.prepend(...lead);
+    else {
+      const [head, ...rest] = lead[0]?.classList.contains("trip-head") ? lead : [null, ...lead];
+      if (head) panel.before(head);
+      article.querySelector(":scope > .trip-text").before(...rest);
+    }
+  };
+  placeLead();
   addEventListener("resize", () => { fit(); update(); });
-  ultra.addEventListener("change", () => { current = null; fit(); update(); });
+  ultra.addEventListener("change", () => { placeLead(); current = null; fit(); update(); });
+  side.addEventListener("change", () => { current = null; fit(); update(); });
 
   // Ultrawide: odkaz z obsahu posune pás tak, aby oddíl začínal hned vedle panelu
   // (prohlížeč by ho jen nejkratší cestou dostal někam do okna).
