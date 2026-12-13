@@ -313,7 +313,6 @@ body.vzhled-denik .brand { display: inline-block; font: 700 2.4rem/1 var(--font-
 body.vzhled-denik .site-nav ul { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
 body.vzhled-denik .site-nav a[aria-current] { border-color: var(--accent); }
 body.vzhled-denik .meta { text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
-body.vzhled-denik .meta a { color: inherit; }
 body.vzhled-denik h1 { font-weight: 700; letter-spacing: -0.02em; }
 body.vzhled-denik .page-head .count { display: inline-block; margin-top: var(--space-m); padding: 0.35rem 0.8rem; border: 2px solid var(--accent); border-radius: 4px; rotate: -3deg; opacity: 0.85; }
 body.vzhled-denik :is(.prose > h2, .route h2) { font: 700 2.6rem/1 var(--font-hand); color: var(--green); letter-spacing: 0; }
@@ -371,7 +370,6 @@ body.vzhled-expedice .site-nav a { padding: 0.45rem 0.8rem; border: 1px solid tr
 body.vzhled-expedice .site-nav a:hover { border-color: var(--line); color: var(--text); }
 body.vzhled-expedice .site-nav a[aria-current] { border-color: var(--line); background: var(--surface); color: var(--text); }
 body.vzhled-expedice .meta { text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
-body.vzhled-expedice .meta a { color: inherit; }
 body.vzhled-expedice h1 { font-weight: 700; letter-spacing: -0.03em; }
 body.vzhled-expedice .lead { font-family: var(--font-head); }
 body.vzhled-expedice .page-head .count { margin-top: var(--space-s); color: var(--muted); }
@@ -416,7 +414,6 @@ body.vzhled-eskapady .site-nav ul { font-size: 1rem; font-weight: 700; letter-sp
 body.vzhled-eskapady .site-nav a { border-bottom-width: 3px; }
 body.vzhled-eskapady .site-nav a[aria-current] { color: var(--accent); }
 body.vzhled-eskapady .meta { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); }
-body.vzhled-eskapady .meta a { color: inherit; }
 body.vzhled-eskapady h1 { font: 800 clamp(3.2rem, 2rem + 6vw, 7.5rem)/0.88 var(--font-head); text-transform: uppercase; letter-spacing: -0.01em; }
 body.vzhled-eskapady .lead { font-family: var(--font-body); }
 body.vzhled-eskapady .page-head .count {

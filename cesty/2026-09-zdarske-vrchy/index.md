@@ -1,5 +1,5 @@
 +++
-title = "Žďárské vrchy 2026"
+title = "Žďárské vrchy"
 date = 2026-09-11
 date_end = 2026-09-13
 category = "treky"
@@ -49,7 +49,7 @@ Jak jsme se rozešli, tak se mi udělalo o fous líp. Jen jsme se u oběda dohod
 
 Došli jsme celkem brzy k přístřešku, kde jsem původně plánoval spát. Ale nelíbilo se nám tam nikomu a bylo brzo. Tak jsme pokračovali dál. Opět jsme si zkrátili cestu a jen koukali, kde bychom mohli nocovat. Stále jsme se blížili k Borové. Prošli jsme i vískou Chalupy. Tam jsem si začal vybavovat další střípky z předchozí výpravy, na které bych si určitě nevzpomněl, pokud bych je znovu neviděl naživo. Dole ve vsi se nám otočil profil a začali jsme opět stoupat. Museli jsme vyjít až do lesa nad ves, abychom zase mohli pokukovat po spaní. Ušli jsme další skoro dva kilometry, než jsme našli přijatelné místo. Vlastně bylo pěkné. Jediná vada na kráse byla, že kousek od něj bylo napajedlo pro zvěř a dost zrytá půda od kanců. Ale řekli jsme si, že Honzovo chrápání je odežene. Takže jsme se tam usalašili. Stále bylo docela brzo - před pátou hodinou. Já byl tuhej a jen jsem si rozložil karimatku a padnul jsem na ni. Chvilku mi to trvalo, než jsem se zmátořil. Dušan si zatím napnul hamaku. Já se pak konečně přezul do skinnersek a před šestou jsem se pustil do vaření večeře - dali jsme si s Honzou napůl jedno adventure menu. Dušan nechtěl nic. Nakonec jsme si ještě dali každý po kousku lovečáku. Bylo mi už líp, přesto jsem se těšil do spacáku.
 
-Dušan se rozhodl, že bude nakonec spát na zemi, tak uklidil hamaku a přestěhoval se na zem. Pak mu zase vadilo, že ho otravují komáři. Tak jsem mu poradil, aby hamaku použil jako moskytiéru. Tak jí zase vybalil. Portom hned zalezl do spacáku jako první. Honza ještě po okolí hledal houby. Byly tam pěkné hřiby. Také jsme mrkli na vlak druhý den, protože nám zbývalo opravdu pár kilometrů a odjezd v půl druhé, na což jsme měli koupené jízdenky, by byl zbytečně pozdní. Ukázalo mi to, že příhodný vlak jede v 9:13, což jsme mohli v pohodě stihnout.
+Dušan se rozhodl, že bude nakonec spát na zemi, tak uklidil hamaku a přestěhoval se na zem. Pak mu zase vadilo, že ho otravují komáři. Tak jsem mu poradil, aby hamaku použil jako moskytiéru. Tak jí zase vybalil. Potom hned zalezl do spacáku jako první. Honza ještě po okolí hledal houby. Byly tam pěkné hřiby. Také jsme mrkli na vlak druhý den, protože nám zbývalo opravdu pár kilometrů a odjezd v půl druhé, na což jsme měli koupené jízdenky, by byl zbytečně pozdní. Ukázalo mi to, že příhodný vlak jede v 9:13, což jsme mohli v pohodě stihnout.
 
 Noc byla o dost teplejší, než předchozí. V termu mi bylo dost horko, ale nějak jsem to do rána vydržel. Usnul jsem po osmé, ale brzy jsem se zase vzbudil. Obecně jsem se vyspal tentokrát trochu lépe, ale stejně jsem byl celou noc ve střehu kvůli divočákům. Ale Honza je dle očekávání celou noc odháněl chrápáním.
 
@@ -58,7 +58,7 @@ Noc byla o dost teplejší, než předchozí. V termu mi bylo dost horko, ale n�
 
 ## Den 3.
 
-Vzbudili jsme se kolem půl sedmé. Pomalu jsme se vykopali. Já šel vařit čaj, Honza si šel posbírat houby. Akorát nám to vyšlo, že jsme na osmou opouštěli místo našeho noclehu. Měli jsme před sebou nějakých dva a půl kilometru. Vlak měl odjezd v 9:13. To jsme v pohodě stíhali. Před Borovou jsme procházeli přes přírodní koupaliště. Honza se calý víkend chtěl někde vykoupat. Ovšem tady se mu tak nějak úplně nechtělo, ale vyhecovali jsme ho. Takže se nakonec koupal. Zima úplně nebyla, ale teplo také ne a voda už byla studená. Kor poránu.
+Vzbudili jsme se kolem půl sedmé. Pomalu jsme se vykopali. Já šel vařit čaj, Honza si šel posbírat houby. Akorát nám to vyšlo, že jsme na osmou opouštěli místo našeho noclehu. Měli jsme před sebou nějakých dva a půl kilometru. Vlak měl odjezd v 9:13. To jsme v pohodě stíhali. Před Borovou jsme procházeli přes přírodní koupaliště. Honza se celý víkend chtěl někde vykoupat. Ovšem tady se mu tak nějak úplně nechtělo, ale vyhecovali jsme ho. Takže se nakonec koupal. Zima úplně nebyla, ale teplo také ne a voda už byla studená. Kor poránu.
 
 Když jsme se přiblížili k nádraží, tak jsme si všimli otevřené samoobsluhy naproti a hlavně poutače sdělujícího nám, že mají kafe s sebou. Tak jsme šli na kávu. Ovšem bylo to přes kávovar jen na mince. Takže jsme si šli nakoupit drobnosti - pivko a nějaké tyčinky. Pak jsme si konečně mohli koupit kafíčka. Na nádraží jsme chvilku čekali. Takže jsem měl ještě čast zkontrolovat knihobudku a vybral tam čtyři knížky.
 
