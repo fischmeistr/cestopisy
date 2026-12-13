@@ -40,6 +40,10 @@
     for (const part of figure.querySelectorAll(":scope > .map, :scope > figcaption")) {
       copy.append(part.cloneNode(true));
     }
+    // Název mapy je v panelu nadpisem nad ní; pod mapou zůstane jen zdroj (OpenStreetMap).
+    const name = copy.querySelector("figcaption > .map-name");
+    if (name?.nextSibling?.nodeType === Node.TEXT_NODE) name.nextSibling.textContent = name.nextSibling.textContent.replace(/^\s*·\s*/, "");
+    name?.remove();
     const label = document.createElement("p");
     label.className = "panel-day";
     label.textContent = text;
@@ -115,14 +119,26 @@
   }
   if (panel && holder.children.length) panel.prepend(holder);
 
-  // Přepínače nahoře v panelu (od širokého monitoru): Mapa / Galerie a Celá cesta / Den.
+  // Přepínače nahoře v panelu (od širokého monitoru): Mapa / Galerie / Obojí a Celá cesta / Den.
   // Nabídne se jen to, co cesta má; volba platí i při čtení dalších dnů.
+  // Obojí (mapa nahoře, náhledy fotek pod ní) jen v dost vysokém panelu.
   const offer = {
     mapa: { cela: Boolean(overall), den: maps.size > 0 },
     galerie: { cela: Boolean(overallGallery), den: galleries.size > 0 },
   };
-  const hasMode = (m) => offer[m].cela || offer[m].den;
-  const choice = { mode: hasMode("mapa") ? "mapa" : "galerie", scope: "den" };
+  offer.oboji = {
+    cela: offer.mapa.cela && offer.galerie.cela,
+    den: offer.galerie.den && (offer.mapa.den || offer.mapa.cela),
+  };
+  const roomy = () => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    // Výška celého panelu (ne jen jeho obsahu, ten závisí na umístění přepínačů).
+    return panel.clientHeight >= 60 * rem && holder.clientWidth >= 25 * rem;
+  };
+  const hasMode = (m) => (offer[m].cela || offer[m].den) && (m !== "oboji" || roomy());
+  // Volba čtenáře (dokud žádnou neudělal, začne se na Obojí, když je, jinak na mapě);
+  // když Obojí přestane být k dispozici (menší okno), platí poslední Mapa nebo Galerie.
+  const choice = { mode: null, single: offer.mapa.cela || offer.mapa.den ? "mapa" : "galerie", scope: "den" };
   const switches = document.createElement("div");
   switches.className = "panel-switch";
   const makeGroup = (key, options, label) => {
@@ -138,6 +154,7 @@
       button.textContent = text;
       button.addEventListener("click", () => {
         choice[key] = value;
+        if (key === "mode" && value !== "oboji") choice.single = value;
         current = null;
         update();
       });
@@ -148,26 +165,51 @@
   };
   // Mapa / Galerie je vpravo, aby nepřeskakovala, když se Celá cesta / Den skryje.
   const scopeGroup = makeGroup("scope", [["cela", "Celá cesta"], ["den", "Den"]], "Pro jakou část cesty");
-  const modeGroup = makeGroup("mode", [["mapa", "Mapa"], ["galerie", "Galerie"]], "Co ukázat v panelu");
-  const useSwitch = panel && (hasMode("galerie") || (offer.mapa.cela && offer.mapa.den));
+  const modeGroup = makeGroup("mode", [["mapa", "Mapa"], ["galerie", "Galerie"], ["oboji", "Obojí"]], "Co ukázat v panelu");
+  const useSwitch = panel && (offer.galerie.cela || offer.galerie.den || (offer.mapa.cela && offer.mapa.den));
   if (useSwitch) {
     panel.prepend(switches);
     panel.classList.add("s-prepinacem");
   }
   const refreshSwitch = () => {
-    if (!useSwitch) return;
-    if (!hasMode(choice.mode)) choice.mode = choice.mode === "mapa" ? "galerie" : "mapa";
-    const scopes = offer[choice.mode];
+    const modes = ["mapa", "galerie", "oboji"].filter(hasMode);
+    let mode = choice.mode ?? (modes.includes("oboji") ? "oboji" : choice.single);
+    if (!modes.includes(mode)) mode = modes.includes(choice.single) ? choice.single : modes[0];
+    const scopes = offer[mode];
     const scope = scopes[choice.scope] ? choice.scope : choice.scope === "den" ? "cela" : "den";
     for (const button of switches.querySelectorAll("button")) {
       const { key, value } = button.dataset;
-      button.hidden = key === "mode" ? !hasMode(value) : !scopes[value];
-      button.setAttribute("aria-pressed", String(key === "mode" ? value === choice.mode : value === scope));
+      button.hidden = key === "mode" ? !modes.includes(value) : !scopes[value];
+      button.setAttribute("aria-pressed", String(key === "mode" ? value === mode : value === scope));
     }
-    modeGroup.hidden = !hasMode("mapa") || !hasMode("galerie");
+    modeGroup.hidden = modes.length < 2;
     scopeGroup.hidden = !(scopes.cela && scopes.den);
-    return scope;
+    // Nadpis dne vedle přepínačů; když by se mu nevešel, jde obsah panelu pod ně.
+    const width = switches.offsetWidth;
+    panel.style.setProperty("--switch-w", `${width}px`);
+    panel.classList.toggle("prepinace-nad", holder.clientWidth - width < 160);
+    return { mode, scope };
   };
+  // Obojí: jedna skládaná položka panelu, do které se zkopíruje mapa a náhledy.
+  const both = document.createElement("figure");
+  both.className = "panel-map oboji";
+  if (useSwitch) holder.append(both);
+  const combine = (map, gallery, text) => {
+    if (!map || !gallery) return map ?? gallery;
+    if (both.dataset.key !== `${text}|${[...holder.children].indexOf(map)}`) {
+      both.dataset.key = `${text}|${[...holder.children].indexOf(map)}`;
+      const label = document.createElement("p");
+      label.className = "panel-day";
+      label.textContent = text;
+      both.style.setProperty("--r", map.style.getPropertyValue("--r"));
+      both.replaceChildren(label, ...[...map.querySelectorAll(":scope > .map, :scope > figcaption")].map((part) => part.cloneNode(true)),
+        gallery.querySelector(".panel-grid").cloneNode(true));
+    }
+    return both;
+  };
+  if (useSwitch) {
+    new ResizeObserver(() => { if (side.matches) { current = null; update(); } }).observe(holder);
+  }
 
   // Ukazatel, kolik z pásu je přečteno (vidět jen na ultrawide).
   const progress = document.createElement("div");
@@ -204,9 +246,14 @@
     // od širokého monitoru mapa celé trasy, je-li.
     let visible = maps.get(active.id) ?? (side.matches ? overall : null);
     if (side.matches && useSwitch) {
-      const scope = refreshSwitch();
-      if (choice.mode === "galerie") {
+      const { mode, scope } = refreshSwitch();
+      const dayName = active === article ? "Úvod" : active.textContent;
+      if (mode === "galerie") {
         visible = scope === "cela" ? overallGallery : galleries.get(active.id) ?? null;
+      } else if (mode === "oboji") {
+        visible = scope === "cela"
+          ? combine(overall, overallGallery, "Celá cesta")
+          : combine(maps.get(active.id) ?? overall, galleries.get(active.id), dayName);
       } else if (scope === "cela") visible = overall;
     }
     for (const map of holder.children) map.classList.toggle("zobrazena", map === visible);

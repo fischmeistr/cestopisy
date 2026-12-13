@@ -9,6 +9,7 @@ cover_alt = "Rumpoltův rybník"
 mapa = "mapa.webp"
 km = 28
 dny = 3
+sepsano = 2026-09-17
 tags = ["Žďárské vrchy", "Vysočina", "vlakem", "pod širákem"]
 [[mapy]]
 nazev = "Den 1"
@@ -80,5 +81,3 @@ Pak už jsme nastoupili do vlaku a frčeli směr Svitavy. Ještě všichni spole
 S Honzou už jsme toho cestou moc nenamluvili. Myslím, že jsme oba už byli dost unavení. Já teda určitě. Lístek jsme měli jen do Prahy s tím, že nás pak může odvézt Honzova přítelnkyně. Ale Honza chtěl raději vlakem. Takže jsme si na hlaváku dali bagetu v bagaterii a pokračovali jsme do Slaného vlakem s přestupem v Kralupech. Tam jsme měli taky dost času, takže jsme si tam opět dali kafíčko v tom stánku na nádraží, jako cestou tam. Jen jsem zalitoval, že tam není Kafe Stánek. Ovšem když jsme se vrátili do nádražní budovy tak jsem si všiml, že Kafe Stánek je v patře. Tak jsme si tam zašli alespoň pro minis.
 
 Když jsme dorazili do Slaného, Honza mě ještě lákal na pivo do Mlýkárny, ale už se mi nechtělo. Těšil jsem se domů. Tak jsem mu alespoň věnoval své drobné a rozešli jsme se.
-
-*Sepsáno 17. 9. 2026*
