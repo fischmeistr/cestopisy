@@ -235,7 +235,14 @@ figcaption, .gallery .caption { display: block; margin-top: 0.4rem; font: var(--
 .prose .gallery li { flex: calc(var(--r, 1.5) * 100) 1 calc(var(--r, 1.5) * var(--row)); min-width: 0; margin: 0; }
 .gallery::after { content: ""; flex: 1000000 1 0; } /* poslední řádek se neroztahuje */
 .gallery img { aspect-ratio: var(--r, 1.5); object-fit: cover; }
-@media (max-width: 40rem) { .gallery { --row: 8rem; } }
+/* Mimo široký monitor: řádky na střed. Fotka vyroste nejvýš na --grow násobek
+   výšky řádku, takže se ani poslední řádek neroztáhne přes celou šířku. */
+@media (max-width: 89.98rem) {
+  .gallery { --grow: 1.4; justify-content: center; }
+  .gallery::after { display: none; }
+  .prose .gallery li { max-width: min(100%, calc(var(--r, 1.5) * var(--row) * var(--grow))); }
+}
+@media (max-width: 40rem) { .gallery { --row: 8rem; --grow: 1.8; } }
 
 /* Zvětšená fotka přes celou stránku (HTML popover).
    Celá plocha je tlačítko: klepnutí kamkoli nebo Esc ji zavře.
@@ -277,6 +284,14 @@ html:has(.lightbox:popover-open) { overflow: hidden; } /* stránka pod fotkou ne
 .map-frame { aspect-ratio: 3 / 2; }
 .map-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 .map-name { font-weight: 600; color: var(--text); }
+/* Popisek a zdroj pod mapou (v textu i v panelu): malé písmo odstavců, ve všech vzhledech a šířkách stejně */
+body .trip.trip :is(.map-figure, .panel-map) > figcaption {
+  font: 400 0.8rem/1.4 var(--font-body); color: var(--muted); text-transform: none; letter-spacing: 0;
+}
+body .trip.trip :is(.map-figure, .panel-map) > figcaption a { color: inherit; }
+/* Název denní mapy vlevo, zdroj (OpenStreetMap) vždy vpravo pod mapou */
+:is(.map-figure, .panel-map) > figcaption:has(> .map-credit) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1em; }
+.map-credit { margin-left: auto; text-align: right; }
 
 /* Denní mapy (bloky [[mapy]]): pod nadpisem dne v textu, nebo v mřížce pod mapou trasy */
 .prose > .map-figure { grid-column: wide; margin-block: var(--space-s) var(--space-l); }
@@ -359,7 +374,8 @@ body.vzhled-denik .prose > .figure { padding: 0.8rem 0.8rem 0.6rem; rotate: 0.8d
 body.vzhled-denik .prose > .figure:nth-of-type(even) { rotate: -0.8deg; }
 body.vzhled-denik :is(figcaption, .gallery .caption) { font: 600 1.45rem/1.2 var(--font-hand); color: var(--text); }
 body.vzhled-denik .prose > .gallery { gap: 1.1rem; }
-body.vzhled-denik .gallery li { padding: 0.5rem; }
+body.vzhled-denik .gallery li { padding: 0.5rem 0.5rem 1.3rem; }
+body.vzhled-denik .gallery .caption { display: none; } /* na malý náhled se ručně psaný popisek nevejde, je ve zvětšení */
 body.vzhled-denik .gallery li:nth-child(odd) { rotate: -1.5deg; }
 body.vzhled-denik .gallery li:nth-child(even) { rotate: 1.2deg; }
 body.vzhled-denik .card img { padding: 0.55rem; }
@@ -584,14 +600,19 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
      vpravo hlavička, km/dny, úvod a text. Platí pro obě rozvržení; ultrawide (sekce 14)
      z toho dělá pás sloupců. Celé nejvýš 120rem (1920 px), na širším monitoru uprostřed.
      Mřížka <article>: obsah | panel | text. */
+  body:has(.trip) { --uw-toc: 15rem; }
+  body:has(.trip):not(:has(.toc)) { --uw-toc: 0rem; }
   .trip.trip {
-    --uw-toc: 15rem;
     display: grid; grid-template-columns: var(--uw-toc) minmax(0, 1fr) minmax(0, 1.1fr);
     grid-template-rows: auto auto auto 1fr; column-gap: 0;
     width: auto; max-width: var(--maps-width); margin-inline: auto;
   }
-  .trip.trip:not(:has(.toc)) { --uw-toc: 0rem; }
-  body:has(.trip) :is(.site-header, .site-footer) .wrap { width: min(100%, var(--maps-width)); max-width: none; padding-inline: 2rem; }
+  /* Hlavička a patička končí vpravo přesně nad textem: sloupec textu (1.1 z 2.1 dílu
+     mřížky) bez levého odsazení 3rem a řádku 46rem, nejméně ale 3rem jako text. */
+  body:has(.trip) :is(.site-header, .site-footer) .wrap {
+    width: min(100%, var(--maps-width)); max-width: none; padding-left: 2rem;
+    padding-right: max(3rem, (min(100%, var(--maps-width)) - var(--uw-toc)) * 1.1 / 2.1 - 49rem);
+  }
   body:has(.trip) .site-footer { margin-top: 0; } /* panel sahá až k patičce */
 
   /* Panel přes výšku okna, drží se při čtení */
@@ -620,15 +641,11 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .panel-map.zobrazena { opacity: 1; visibility: visible; }
   .panel-map .map { min-height: 0; }
   /* Obrázek mapy: rámeček se zmenší s mapou (poměr stran --r dává cesta.js), nikdy nad velikost souboru */
-  .panel-map .map:not(.map-frame) { flex: none; width: min(100%, (100cqh - 4.5rem) * var(--r, 1.5)); }
+  .panel-map .map:not(.map-frame), .panel-map:has(> .map:not(.map-frame)) > figcaption { flex: none; width: min(100%, (100cqh - 4.5rem) * var(--r, 1.5)); }
   .panel-map .map img { width: 100%; height: auto; }
   .panel-map .map-frame { flex: 1; aspect-ratio: auto; }
   .panel-day { order: -1; margin: 0; font: 700 var(--step-1)/1.2 var(--font-head); color: var(--text); }
-  /* Zdroj mapy pod ní: malé písmo odstavců, ve všech vzhledech stejně */
-  body .trip.trip .panel-map figcaption {
-    margin: 0; font: 400 0.8rem/1.4 var(--font-body); color: var(--muted); text-transform: none; letter-spacing: 0;
-  }
-  body .trip.trip .panel-map figcaption a { color: inherit; }
+  .panel-map > figcaption { margin: 0; }
   /* Se skriptem jsou mapy dnů v panelu; v textu zůstane jen jejich zvětšení */
   .denni-mapy .trip .prose > .map-figure > :not(.lightbox) { display: none; }
   .denni-mapy .trip .prose > .map-figure { margin: 0; }
@@ -687,7 +704,7 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .trip.trip .trip-panel.prepinace-nad .panel-day { padding-right: 0; }
   .trip.trip .panel-gallery { display: flex; flex-direction: column; }
   /* Obojí: mapa nahoře tak velká, aby pod ní zbyly asi dva řádky náhledů */
-  .panel-map.oboji .map:not(.map-frame) { width: min(100%, (100cqh - 4.5rem - 20rem) * var(--r, 1.5)); }
+  .panel-map.oboji .map:not(.map-frame), .panel-map.oboji:has(> .map:not(.map-frame)) > figcaption { width: min(100%, (100cqh - 4.5rem - 20rem) * var(--r, 1.5)); }
   .panel-map.oboji .map-frame { flex: none; height: calc(100cqh - 4.5rem - 20rem); }
   .panel-map.oboji .panel-grid { flex: 1; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); margin-top: 0.6rem; }
   .panel-grid {
