@@ -1,130 +1,126 @@
 <!doctype html>
 <html lang="cs">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cestopisy</title>
-<meta name="description" content="Zápisky z výprav po cestách necestách.">
-<meta name="robots" content="noindex">
-<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="static/fonts.css">
-<link rel="stylesheet" href="static/style.css">
-</head>
-<body class="vzhled-zaklad">
-<a class="skip" href="#obsah">Přeskočit na obsah</a>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html" aria-current="page">Cesto<span>pisy</span></a>
-    <nav class="site-nav" aria-label="Hlavní navigace">
-      <ul>
-        <li><a href="kategorie/offroad/index.html">Offroad výpravy</a></li>
-        <li><a href="kategorie/eskapady/index.html">Eskapády</a></li>
-        <li><a href="kategorie/treky/index.html">Treky</a></li>
-        <li><a href="archiv/index.html">Archiv</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
-<main id="obsah">
-<div class="wrap">
-  <div class="home-top">
-    <header class="page-head">
-      <h1>Cestopisy</h1>
-      <p class="lead">Zápisky z výprav po cestách necestách.</p>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cestopisy</title>
+    <meta name="description" content="Zápisky z výprav po cestách necestách.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="static/fonts.css">
+    <link rel="stylesheet" href="static/style.css">
+  </head>
+  <body class="vzhled-zaklad">
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="index.html" aria-current="page">Cesto<span>pisy</span></a>
+        <nav class="site-nav" aria-label="Hlavní navigace">
+          <ul>
+            <li><a href="kategorie/offroad/index.html">Offroad výpravy</a></li>
+            <li><a href="kategorie/eskapady/index.html">Eskapády</a></li>
+            <li><a href="kategorie/treky/index.html">Treky</a></li>
+            <li><a href="archiv/index.html">Archiv</a></li>
+          </ul>
+        </nav>
+      </div>
     </header>
-    <section aria-labelledby="kategorie">
-      <h2 id="kategorie">Kategorie</h2>
-      <ul class="categories">
-      <li class="category vzhled-expedice">
-        <h3><a href="kategorie/offroad/index.html">Offroad výpravy</a></h3>
-        <p class="description">Prašné cesty, brody a noci daleko od asfaltu.</p>
-        <p class="meta">2 cesty</p>
-      </li>
-      <li class="category vzhled-eskapady">
-        <h3><a href="kategorie/eskapady/index.html">Eskapády</a></h3>
-        <p class="description">Výpravy na starém dobrém kole Eska. Bez karbonu, bez spěchu, s brašnami a mapou v kapse.</p>
-        <p class="meta">1 cesta</p>
-      </li>
-      <li class="category vzhled-denik">
-        <h3><a href="kategorie/treky/index.html">Treky</a></h3>
-        <p class="description">Pěší přechody s batohem.</p>
-        <p class="meta">1 cesta</p>
-      </li>
-      </ul>
-    </section>
-  </div>
-  <section aria-labelledby="nejnovejsi">
-    <h2 id="nejnovejsi">Nejnovější cesty</h2>
-  <article class="card feature vzhled-expedice">
-    <img src="cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-960.8e6f67adb1.jpg" srcset="cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-480.4bf0d313bd.jpg 480w, cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-960.8e6f67adb1.jpg 960w, cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-1600.2f78576fdc.jpg 1600w" sizes="(min-width: 90rem) 60vw, 100vw" width="1600" height="1067" style="--w: 1600px; --h: 1067px" alt="" fetchpriority="high">
-    <div>
-      <p class="meta"><time datetime="2026-11-06">6.–9. listopadu 2026</time> · <span>Offroad výpravy</span></p>
-      <h3 class="card-title"><a href="cesty/2026-11-ukazkova-offroad-mapy/index.html">Ukázková offroad výprava s denními mapami</a></h3>
-      <p class="summary">Vymyšlený čtyřdenní okruh se štěrkem, sedlem a brodem. Ukázka denních map: na širokém monitoru se mapa vlevo mění podle čteného dne.</p>
-        <p class="stats">
-          <span><b>486</b> km</span>
-          <span><b>4</b> dny</span>
-        </p>
-      <div class="excerpt" aria-hidden="true">
-        <p>Další ukázkový zápisek. Text, fotky i mapy jsou vymyšlené, trasy na mapách nevedou nikam skutečně. Slouží jen k vyzkoušení rozvržení s denními mapami. Až ho nebudeš potřebovat, smaž ho příkazem build.py smazat 2026-11-ukazkova-offroad-mapy.</p>
-        <p>Ráno naložit střešní stan, lednici a lano a vyrazit. Většinu dne zabere přejezd po asfaltu, teprve odpoledne sjedeme na první šotolinu a zastavíme na noc u řeky.</p>
-        <p>Cesta se zúží a stoupá v utažených serpentinách. Kamenitý úsek pod sedlem jedeme na redukci a s podhuštěnými pneumatikami. Nahoře oběd s výhledem na celý hřeben.</p>
-        <p>Za sedlem čeká brod. Nejdřív projít pěšky, změřit hloubku a teprve potom jet. Zbytek dne kličkujeme po lesních cestách a hledáme místo na spaní.</p>
-        <p>Poslední ráno u ohně, pak pomalu zpátky do údolí a domů. Sjezd je rychlý, ale prašný, auto bude potřebovat pořádnou myčku.</p>
+    <main id="obsah">
+      <div class="wrap">
+        <div class="home-top">
+          <header class="page-head">
+            <h1>Cestopisy</h1>
+            <p class="lead">Zápisky z výprav po cestách necestách.</p>
+          </header>
+          <section aria-labelledby="kategorie">
+            <h2 id="kategorie">Kategorie</h2>
+            <ul class="categories">
+              <li class="category vzhled-expedice">
+                <h3><a href="kategorie/offroad/index.html">Offroad výpravy</a></h3>
+                <p class="description">Prašné cesty, brody a noci daleko od asfaltu.</p>
+                <p class="meta">2 cesty</p>
+              </li>
+              <li class="category vzhled-eskapady">
+                <h3><a href="kategorie/eskapady/index.html">Eskapády</a></h3>
+                <p class="description">Výpravy na starém dobrém kole Eska. Bez karbonu, bez spěchu, s brašnami a mapou v kapse.</p>
+                <p class="meta">1 cesta</p>
+              </li>
+              <li class="category vzhled-denik">
+                <h3><a href="kategorie/treky/index.html">Treky</a></h3>
+                <p class="description">Pěší přechody s batohem.</p>
+                <p class="meta">1 cesta</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+        <section aria-labelledby="nejnovejsi">
+          <h2 id="nejnovejsi">Nejnovější cesty</h2>
+          <article class="card feature vzhled-expedice">
+            <img src="cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-960.8e6f67adb1.jpg" srcset="cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-480.4bf0d313bd.jpg 480w, cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-960.8e6f67adb1.jpg 960w, cesty/2026-11-ukazkova-offroad-mapy/foto/auto-v-sedle-1600.2f78576fdc.jpg 1600w" sizes="(min-width: 90rem) 60vw, 100vw" width="1600" height="1067" style="--w: 1600px; --h: 1067px" alt="" fetchpriority="high">
+            <div>
+              <p class="meta"><time datetime="2026-11-06">6.–9. listopadu 2026</time> · <span>Offroad výpravy</span></p>
+              <h3 class="card-title"><a href="cesty/2026-11-ukazkova-offroad-mapy/index.html">Ukázková offroad výprava s denními mapami</a></h3>
+              <p class="summary">Vymyšlený čtyřdenní okruh se štěrkem, sedlem a brodem. Ukázka denních map: na širokém monitoru se mapa vlevo mění podle čteného dne.</p>
+              <p class="stats">
+                <span><b>486</b> km</span>
+                <span><b>4</b> dny</span>
+              </p>
+              <div class="excerpt" aria-hidden="true">
+                <p>Další ukázkový zápisek. Text, fotky i mapy jsou vymyšlené, trasy na mapách nevedou nikam skutečně. Slouží jen k vyzkoušení rozvržení s denními mapami. Až ho nebudeš potřebovat, smaž ho příkazem build.py smazat 2026-11-ukazkova-offroad-mapy.</p>
+                <p>Ráno naložit střešní stan, lednici a lano a vyrazit. Většinu dne zabere přejezd po asfaltu, teprve odpoledne sjedeme na první šotolinu a zastavíme na noc u řeky.</p>
+                <p>Cesta se zúží a stoupá v utažených serpentinách. Kamenitý úsek pod sedlem jedeme na redukci a s podhuštěnými pneumatikami. Nahoře oběd s výhledem na celý hřeben.</p>
+                <p>Za sedlem čeká brod. Nejdřív projít pěšky, změřit hloubku a teprve potom jet. Zbytek dne kličkujeme po lesních cestách a hledáme místo na spaní.</p>
+                <p>Poslední ráno u ohně, pak pomalu zpátky do údolí a domů. Sjezd je rychlý, ale prašný, auto bude potřebovat pořádnou myčku.</p>
+              </div>
+              <p class="read-more"><a href="cesty/2026-11-ukazkova-offroad-mapy/index.html" tabindex="-1" aria-hidden="true">… Číst dál</a></p>
+            </div>
+          </article>
+          <ul class="trips">
+            <li class="card vzhled-expedice">
+              <img src="cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg" srcset="cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-480.544bb45d51.jpg 480w, cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg 960w, cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-1600.7a9a959aad.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
+              <div>
+                <p class="meta"><time datetime="2026-10-17">17.–19. října 2026</time> · <span>Offroad výpravy</span></p>
+                <h3 class="card-title"><a href="cesty/2026-10-ukazkova-offroad/index.html">Ukázková offroad výprava</a></h3>
+                <p class="summary">Vymyšlený třídenní okruh po štěrkových cestách, přes brod a sedlo. Slouží jen jako ukázka.</p>
+                <p class="stats">
+                  <span><b>312</b> km</span>
+                  <span><b>3</b> dny</span>
+                </p>
+              </div>
+            </li>
+            <li class="card vzhled-denik">
+              <img src="cesty/2026-09-zdarske-vrchy/foto/00-960.a67926dad5.jpg" srcset="cesty/2026-09-zdarske-vrchy/foto/00-480.79d095f5e7.jpg 480w, cesty/2026-09-zdarske-vrchy/foto/00-960.a67926dad5.jpg 960w, cesty/2026-09-zdarske-vrchy/foto/00-1600.7f19ef128a.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1200" alt="" loading="lazy" decoding="async">
+              <div>
+                <p class="meta"><time datetime="2026-09-11">11.–13. září 2026</time> · <span>Treky</span></p>
+                <h3 class="card-title"><a href="cesty/2026-09-zdarske-vrchy/index.html">Žďárské vrchy</a></h3>
+                <p class="summary">Tři dny s Honzou a Dušanem po Žďárských vrších, tam i zpátky vlakem</p>
+                <p class="stats">
+                  <span><b>28</b> km</span>
+                  <span><b>3</b> dny</span>
+                </p>
+              </div>
+            </li>
+            <li class="card vzhled-eskapady">
+              <img src="cesty/2026-08-ukazkova-eskapada/foto/udoli-960.c472dff92c.jpg" srcset="cesty/2026-08-ukazkova-eskapada/foto/udoli-480.379b5c720f.jpg 480w, cesty/2026-08-ukazkova-eskapada/foto/udoli-960.c472dff92c.jpg 960w, cesty/2026-08-ukazkova-eskapada/foto/udoli-1600.0671437471.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
+              <div>
+                <p class="meta"><time datetime="2026-08-14">14.–16. srpna 2026</time> · <span>Eskapády</span></p>
+                <h3 class="card-title"><a href="cesty/2026-08-ukazkova-eskapada/index.html">Ukázková eskapáda</a></h3>
+                <p class="summary">Vymyšlené tři dny na kole Eska podél vody, abys viděl, jak vypadají Eskapády.</p>
+                <p class="stats">
+                  <span><b>142</b> km</span>
+                  <span><b>3</b> dny</span>
+                </p>
+              </div>
+            </li>
+          </ul>
+          <p class="more"><a href="archiv/index.html">Všechny cesty v archivu</a></p>
+        </section>
       </div>
-      <p class="read-more"><a href="cesty/2026-11-ukazkova-offroad-mapy/index.html" tabindex="-1" aria-hidden="true">… Číst dál</a></p>
-    </div>
-  </article>
-  <ul class="trips">
-    <li class="card vzhled-expedice">
-
-      <img src="cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg" srcset="cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-480.544bb45d51.jpg 480w, cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-960.b2e57e9963.jpg 960w, cesty/2026-10-ukazkova-offroad/foto/auto-v-sedle-1600.7a9a959aad.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
-      <div>
-        <p class="meta"><time datetime="2026-10-17">17.–19. října 2026</time> · <span>Offroad výpravy</span></p>
-        <h3 class="card-title"><a href="cesty/2026-10-ukazkova-offroad/index.html">Ukázková offroad výprava</a></h3>
-        <p class="summary">Vymyšlený třídenní okruh po štěrkových cestách, přes brod a sedlo. Slouží jen jako ukázka.</p>
-        <p class="stats">
-          <span><b>312</b> km</span>
-          <span><b>3</b> dny</span>
-        </p>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="meta">Cestopisy · Libor Fischmeistr</p>
       </div>
-    </li>
-    <li class="card vzhled-denik">
-
-      <img src="cesty/2026-09-zdarske-vrchy/foto/00-960.a67926dad5.jpg" srcset="cesty/2026-09-zdarske-vrchy/foto/00-480.79d095f5e7.jpg 480w, cesty/2026-09-zdarske-vrchy/foto/00-960.a67926dad5.jpg 960w, cesty/2026-09-zdarske-vrchy/foto/00-1600.7f19ef128a.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1200" alt="" loading="lazy" decoding="async">
-      <div>
-        <p class="meta"><time datetime="2026-09-11">11.–13. září 2026</time> · <span>Treky</span></p>
-        <h3 class="card-title"><a href="cesty/2026-09-zdarske-vrchy/index.html">Žďárské vrchy</a></h3>
-        <p class="summary">Tři dny s Honzou a Dušanem po Žďárských vrších, tam i zpátky vlakem</p>
-        <p class="stats">
-          <span><b>28</b> km</span>
-          <span><b>3</b> dny</span>
-        </p>
-      </div>
-    </li>
-    <li class="card vzhled-eskapady">
-
-      <img src="cesty/2026-08-ukazkova-eskapada/foto/udoli-960.c472dff92c.jpg" srcset="cesty/2026-08-ukazkova-eskapada/foto/udoli-480.379b5c720f.jpg 480w, cesty/2026-08-ukazkova-eskapada/foto/udoli-960.c472dff92c.jpg 960w, cesty/2026-08-ukazkova-eskapada/foto/udoli-1600.0671437471.jpg 1600w" sizes="(min-width: 64rem) 23rem, (min-width: 42rem) 50vw, 100vw" width="1600" height="1067" alt="" loading="lazy" decoding="async">
-      <div>
-        <p class="meta"><time datetime="2026-08-14">14.–16. srpna 2026</time> · <span>Eskapády</span></p>
-        <h3 class="card-title"><a href="cesty/2026-08-ukazkova-eskapada/index.html">Ukázková eskapáda</a></h3>
-        <p class="summary">Vymyšlené tři dny na kole Eska podél vody, abys viděl, jak vypadají Eskapády.</p>
-        <p class="stats">
-          <span><b>142</b> km</span>
-          <span><b>3</b> dny</span>
-        </p>
-      </div>
-    </li>
-  </ul>
-    <p class="more"><a href="archiv/index.html">Všechny cesty v archivu</a></p>
-  </section>
-</div>
-</main>
-<footer class="site-footer">
-  <div class="wrap">
-    <p class="meta">Cestopisy · Libor Fischmeistr</p>
-
-  </div>
-</footer>
-</body>
+    </footer>
+  </body>
 </html>
