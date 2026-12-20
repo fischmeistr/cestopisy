@@ -172,7 +172,7 @@ a:hover { text-decoration-thickness: 2px; }
 /* Pořadí: hlavička, úvodní fotka, km a dny, text, trasa. Panel a obsah dnů
    se uplatní až na širokém monitoru (sekce 13). */
 .trip-panel { display: contents; }
-.toc, .panel-maps, .panel-switch { display: none; } /* mapy dnů v panelu vkládá static/cesta.js */
+.toc, .panel-maps, .panel-buttons { display: none; } /* mapy dnů v panelu vkládá static/cesta.js */
 .trip-head { width: min(100% - 2 * var(--gutter), var(--text-width)); margin: var(--space-l) auto var(--space-m); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: var(--space-s) 0 0; padding: 0; list-style: none; font: var(--step--1)/1.4 var(--font-ui); }
 .tags li { padding: 0.15rem 0.6rem; border: 1px solid var(--line); border-radius: 2em; color: var(--muted); }
@@ -604,8 +604,9 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   body:has(.trip):not(:has(.toc)) { --uw-toc: 0rem; }
   .trip.trip {
     display: grid; grid-template-columns: var(--uw-toc) minmax(0, 1fr) minmax(0, 1.1fr);
-    grid-template-rows: auto auto auto 1fr; column-gap: 0;
+    grid-template-rows: auto auto auto 1fr var(--pata, 0px); column-gap: 0;
     width: auto; max-width: var(--maps-width); margin-inline: auto;
+    margin-bottom: calc(-1 * var(--pata, 0px));
   }
   /* Hlavička a patička končí vpravo přesně nad textem: sloupec textu (1.1 z 2.1 dílu
      mřížky) bez levého odsazení 3rem a řádku 46rem, nejméně ale 3rem jako text. */
@@ -614,6 +615,10 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
     padding-right: max(3rem, (min(100%, var(--maps-width)) - var(--uw-toc)) * 1.1 / 2.1 - 49rem);
   }
   body:has(.trip) .site-footer { margin-top: 0; } /* panel sahá až k patičce */
+  /* Panel a obsah zůstanou na konci stránky ukotvené nahoře, patička se zespodu vysune
+     přes ně: poslední (prázdný) řádek mřížky má výšku patičky (--pata dává cesta.js)
+     a patička do něj zajede. */
+  body:has(.trip) .site-footer { position: relative; z-index: 5; background-color: var(--bg); }
 
   /* Panel přes výšku okna, drží se při čtení */
   .trip.trip .trip-panel {
@@ -622,29 +627,34 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
     background: var(--surface); border-right: 1px solid var(--line);
   }
   .trip.trip .trip-panel .hero {
-    position: absolute; inset: 2.5rem 2rem auto calc(var(--uw-toc) + 2rem); width: auto; height: auto; max-width: none;
+    position: absolute; inset: 2rem 2rem auto calc(var(--uw-toc) + 2rem); width: auto; height: auto; max-width: none;
     margin: 0; padding: 0; rotate: none; box-shadow: none; background: none;
-    transition: opacity 0.4s, visibility 0.4s;
   }
   .trip.trip .trip-panel .hero::before { display: none; }
-  .trip.trip .trip-panel.s-mapou .hero { opacity: 0; visibility: hidden; }
+  /* Úvodní fotka leží pod mapami a galeriemi: nová položka se prolne přes ni a fotka zmizí až
+     pod ní; při návratu k fotce je hned vidět pod položkou, která se rozplyne. Tak nikdy
+     nejsou přes sebe dvě poloprůhledné vrstvy (prosvítala by galerie jiného dne). */
+  .trip.trip .trip-panel .hero { z-index: 0; }
+  .trip.trip .trip-panel.s-mapou .hero { opacity: 0; visibility: hidden; transition: opacity 0s 0.4s, visibility 0s 0.4s; }
+  .trip.trip .trip-panel:not(.s-mapou) .panel-map { transition: opacity 0.4s, visibility 0s 0.4s; }
   .trip.trip .trip-panel .hero .zoom { display: block; height: auto; }
   .trip.trip .trip-panel .hero img {
     width: 100%; max-width: min(100%, var(--w, 100%)); height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius);
   }
   /* Mapa nebo galerie: celá (neořízne se) s názvem dne nebo „Celá trasa“ */
-  .panel-maps { display: block; position: absolute; inset: 2.5rem 2rem 2.5rem calc(var(--uw-toc) + 2rem); container-type: size; }
+  .panel-maps { display: block; position: absolute; inset: 2rem 2rem 2.5rem calc(var(--uw-toc) + 2rem); container-type: size; isolation: isolate; z-index: 1; }
+  /* Přechod: nová položka (neprůhledná) se prolne nahoře přes starou, ta zmizí až pod ní.
+     Dvě poloprůhledné položky různé velikosti přes sebe by problikly. */
   .panel-map {
     position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 0.6rem;
-    opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s;
+    background: var(--surface); opacity: 0; visibility: hidden; transition: opacity 0s 0.4s, visibility 0s 0.4s;
   }
-  .panel-map.zobrazena { opacity: 1; visibility: visible; }
+  .panel-map.zobrazena { z-index: 1; opacity: 1; visibility: visible; transition: opacity 0.4s, visibility 0s; }
   .panel-map .map { min-height: 0; }
   /* Obrázek mapy: rámeček se zmenší s mapou (poměr stran --r dává cesta.js), nikdy nad velikost souboru */
-  .panel-map .map:not(.map-frame), .panel-map:has(> .map:not(.map-frame)) > figcaption { flex: none; width: min(100%, (100cqh - 4.5rem) * var(--r, 1.5)); }
+  .panel-map .map:not(.map-frame), .panel-map:has(> .map:not(.map-frame)) > figcaption { flex: none; width: min(100%, (100cqh - 2rem) * var(--r, 1.5)); }
   .panel-map .map img { width: 100%; height: auto; }
   .panel-map .map-frame { flex: 1; aspect-ratio: auto; }
-  .panel-day { order: -1; margin: 0; font: 700 var(--step-1)/1.2 var(--font-head); color: var(--text); }
   .panel-map > figcaption { margin: 0; }
   /* Se skriptem jsou mapy dnů v panelu; v textu zůstane jen jejich zvětšení */
   .denni-mapy .trip .prose > .map-figure > :not(.lightbox) { display: none; }
@@ -681,35 +691,35 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .trip.trip .route.jen-celkova > h2 { display: none; }
   .trip.trip:has(.route.jen-celkova) .toc li:has(> a[href="#trasa"]) { display: none; }
 
-  /* Přepínače v panelu (Mapa / Galerie, Celá cesta / Den) a galerie v panelu (static/cesta.js).
+  /* Galerie v panelu (static/cesta.js).
      Galerie z textu se schovají, zůstanou jen jejich zvětšení. */
-  .trip.trip .panel-switch {
-    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem 1rem; position: absolute; z-index: 1;
-    top: 2.5rem; right: 2rem;
+  /* Dvě tlačítka v pravém horním rohu obsahu: mapa a galerie v panelu zapnout / vypnout */
+  .trip.trip .panel-buttons { display: flex; position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .panel-buttons button {
+    display: grid; place-items: center; width: 2.1rem; height: 2rem; margin: 0; padding: 0; border: 0;
+    background: var(--surface); color: var(--muted); cursor: pointer; transition: background 0.2s, color 0.2s;
   }
-  .panel-switch-group { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-  .panel-switch-group[hidden], .panel-switch button[hidden] { display: none; }
-  .panel-switch button {
-    margin: 0; padding: 0.35rem 0.85rem; border: 0; background: var(--bg); color: var(--muted); cursor: pointer;
-    font: var(--step--1)/1.4 var(--font-ui);
-  }
-  .panel-switch button + button { border-left: 1px solid var(--line); }
-  .panel-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
-  .panel-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
-  /* Přepínače vpravo na řádku s nadpisem (název dne); úvodní fotka bez nadpisu je pod nimi */
-  .trip.trip .trip-panel.s-prepinacem .hero { top: 5.5rem; }
-  .trip.trip .trip-panel.s-prepinacem .panel-day { display: flex; align-items: center; min-height: 2.2rem; padding-right: calc(var(--switch-w, 22rem) + 1rem); }
-  /* Úzký panel: přepínače nad obsahem, ne vedle nadpisu */
-  .trip.trip .trip-panel.prepinace-nad .panel-maps { top: 5.5rem; }
-  .trip.trip .trip-panel.prepinace-nad .panel-day { padding-right: 0; }
+  .panel-buttons button + button { border-left: 1px solid var(--line); }
+  .panel-buttons button:hover { color: var(--text); }
+  .panel-buttons button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+  .panel-buttons button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .panel-buttons svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  /* Mapa i galerie vypnuté: panel zmizí, text dostane jeho místo */
+  .trip.trip.bez-panelu { grid-template-columns: var(--uw-toc) 0 minmax(0, 1fr); }
+  .trip.trip.bez-panelu .trip-panel > :is(.hero, .panel-maps) { display: none; }
+  /* Široký monitor (na ultrawide je místo toho pás, třída uvod-v-pasu): text uprostřed */
+  .trip.trip.bez-panelu:not(.uvod-v-pasu) > :is(.trip-head, .trip-stats, .trip-intro),
+  .trip.trip.bez-panelu:not(.uvod-v-pasu) .trip-content { justify-self: center; width: min(100%, 52rem); }
   .trip.trip .panel-gallery { display: flex; flex-direction: column; }
+  /* Galerie sahá až k dolnímu rámu panelu: náhledy při posouvání zajíždějí pod něj */
+  .trip.trip .panel-map:has(> .panel-grid) { bottom: -2.5rem; }
   /* Obojí: mapa nahoře tak velká, aby pod ní zbyly asi dva řádky náhledů */
-  .panel-map.oboji .map:not(.map-frame), .panel-map.oboji:has(> .map:not(.map-frame)) > figcaption { width: min(100%, (100cqh - 4.5rem - 20rem) * var(--r, 1.5)); }
-  .panel-map.oboji .map-frame { flex: none; height: calc(100cqh - 4.5rem - 20rem); }
+  .panel-map.oboji .map:not(.map-frame), .panel-map.oboji:has(> .map:not(.map-frame)) > figcaption { width: min(100%, (100cqh - 2rem - 20rem) * var(--r, 1.5)); }
+  .panel-map.oboji .map-frame { flex: none; height: calc(100cqh - 2rem - 20rem); }
   .panel-map.oboji .panel-grid { flex: 1; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); margin-top: 0.6rem; }
   .panel-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; align-content: start;
-    min-height: 0; margin: 0; padding: 0 0.3rem 0 0; overflow-y: auto; list-style: none;
+    min-height: 0; margin: 0; padding: 0 0.3rem 2.5rem 0; overflow-y: auto; list-style: none;
   }
   .panel-grid li { margin: 0; }
   .panel-grid .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
@@ -718,13 +728,30 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .trip.trip .gallery.v-panelu > li { display: contents; }
   .trip.trip .gallery.v-panelu::after, .trip.trip .gallery.v-panelu > li > :not(.lightbox) { display: none; }
   /* Treky: úvodní fotka a náhledy jako polaroidy, stejně jako v textu */
-  body.vzhled-denik .panel-grid { gap: 1.1rem; padding: 0.8rem 1rem 1.5rem 0.6rem; }
+  /* Stín polaroidů (rozmazání 28 px, posun 10 px dolů) se musí vejít do posuvné mřížky, jinak
+     ho její okraj usekne: dost místa kolem, záporné okraje drží fotky zarovnané s mapou. */
+  body.vzhled-denik .panel-grid { gap: 1.1rem; padding: 1.2rem 1.8rem 5.1rem; margin-inline: -1.8rem; }
+  /* Při posouvání by horní okraj mřížky ořízl fotky a jejich stín ostrou čarou: horní okraj
+     se proto plynule ztrácí. Pruh vpravo (s posuvníkem) zůstává celý vidět. */
+  body.vzhled-denik .panel-grid {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.2rem), linear-gradient(#000, #000);
+    mask-image: linear-gradient(to bottom, transparent, #000 1.2rem), linear-gradient(#000, #000);
+    -webkit-mask-size: calc(100% - 1.8rem) 100%, 1.8rem 100%;
+    mask-size: calc(100% - 1.8rem) 100%, 1.8rem 100%;
+    -webkit-mask-position: left top, right top;
+    mask-position: left top, right top;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
   body.vzhled-denik .panel-grid li {
     padding: 0.5rem 0.5rem 1.3rem; background: #fffdf7;
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.06), 0 10px 28px rgb(60 40 10 / 0.18); rotate: -1.5deg;
   }
   body.vzhled-denik .panel-grid li:nth-child(even) { rotate: 1.2deg; }
   body.vzhled-denik .panel-grid img { border-radius: 0; }
+  /* Stín sahá mimo položku panelu, kam nová položka nedosáhne: skrývaná položka ho ztratí hned */
+  body.vzhled-denik .panel-map:not(.zobrazena) .panel-grid li,
+  body.vzhled-denik .trip.trip .trip-panel.s-mapou .hero { box-shadow: none; }
   body.vzhled-denik .trip.trip .trip-panel .hero {
     padding: 0.9rem 0.9rem 2.6rem; rotate: -0.6deg; background: #fffdf7;
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.06), 0 10px 28px rgb(60 40 10 / 0.18);
@@ -732,11 +759,10 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   body.vzhled-denik .trip.trip .trip-panel .hero::before { display: block; }
   /* Pod přilepenou páskou trochu místa */
   body.vzhled-denik .trip.trip .trip-panel .hero { top: 3.75rem; }
-  body.vzhled-denik .trip.trip .trip-panel.s-prepinacem .hero { top: 6.75rem; }
   body.vzhled-denik .trip.trip .trip-panel .hero img { border-radius: 0; }
 }
 @media (min-width: 90rem) and (prefers-reduced-motion: reduce) {
-  .panel-map, .trip.trip .trip-panel .hero { transition: none; }
+  .panel-map, .trip.trip .trip-panel .hero, .panel-buttons button { transition: none !important; }
 }
 
 /* 14. Ultrawide ------------------------------------------------------------ */
@@ -761,16 +787,9 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
     scroll-padding-inline-start: calc(var(--uw-panel) + 3rem);
   }
 
-  /* Panel (sekce 13) se drží vlevo a přes celou výšku; dole ukazatel přečtení */
+  /* Panel (sekce 13) se drží vlevo a přes celou výšku */
   .trip.trip .trip-panel { left: 0; align-self: stretch; height: 100%; }
-  .trip.trip .panel-maps { bottom: 4rem; }
   .trip.trip .trip-text > .toc { left: 0; align-self: stretch; height: 100%; }
-  .trip-progress { display: none; }
-  .trip.trip .trip-progress {
-    display: block; position: absolute; left: calc(var(--uw-toc) + 2rem); right: 2rem; bottom: 1.5rem;
-    height: 4px; border-radius: 2px; background: var(--line);
-  }
-  .trip-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); }
 
   /* Hlavička a km/dny v prvním sloupci pásu */
   .trip.trip > .trip-head { grid-column: 3; grid-row: 1; width: auto; max-width: none; margin: 0; padding: 2.5rem 0 0 3rem; }
@@ -786,6 +805,8 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   /* Se skriptem jsou hlavička, km/dny a úvod na začátku pásu (static/cesta.js):
      úvod pokračuje do dalšího sloupce, první den začíná novým sloupcem za ním. */
   .trip.trip.uvod-v-pasu { grid-template-columns: var(--uw-toc) calc(var(--uw-panel) - var(--uw-toc)) auto; grid-template-rows: minmax(0, 1fr); }
+  .trip.trip.bez-panelu { grid-template-columns: var(--uw-toc) 0 32rem auto; }
+  .trip.trip.uvod-v-pasu.bez-panelu { grid-template-columns: var(--uw-toc) 0 auto; }
   .trip.trip.uvod-v-pasu .trip-content { grid-column: 3; width: calc(30rem + 6rem); margin-left: 0; padding-left: 3rem; border-left: 0; }
   .trip.trip .trip-content > :is(.trip-head, .trip-stats, .trip-intro) { width: auto; max-width: none; margin: 0 0 1.5rem; padding: 0; overflow: visible; }
   .trip.trip .trip-content > :is(.trip-head, .trip-stats) { break-inside: avoid; }

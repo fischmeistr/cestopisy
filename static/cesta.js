@@ -1,10 +1,10 @@
 // Stránka cesty na širokém monitoru (style.css, sekce 13):
 // - v obsahu zvýrazní den, který čtenář právě čte,
 // - v levém panelu ukáže mapu čteného dne, jinak mapu celé trasy (je-li obrázek),
-//   jinak úvodní fotku; u cesty s galeriemi přepínače v panelu volí mapu nebo
-//   galerii, celé cesty nebo čteného dne,
+//   jinak úvodní fotku; u cesty s galeriemi pod mapou náhledy fotek čteného dne
+//   (v úvodu všech fotek), dvě tlačítka v rohu obsahu mapu a galerii zapínají a vypínají,
 // - na ultrawide monitoru (sekce 14) je cesta pás sloupců: kolečko myši a klávesy
-//   ho posouvají do strany a panel ukazuje, kolik je přečteno.
+//   ho posouvají do strany.
 // Bez skriptu je obsah jen seznam odkazů, mapy a galerie zůstanou v textu
 // a pás jde posouvat vodorovně (touchpad, Shift + kolečko, posuvník).
 (() => {
@@ -40,14 +40,15 @@
     for (const part of figure.querySelectorAll(":scope > .map, :scope > figcaption")) {
       copy.append(part.cloneNode(true));
     }
-    // Název mapy je v panelu nadpisem nad ní; pod mapou zůstane jen zdroj (OpenStreetMap).
-    const name = copy.querySelector("figcaption > .map-name");
-    if (name?.nextSibling?.nodeType === Node.TEXT_NODE) name.nextSibling.textContent = name.nextSibling.textContent.replace(/^\s*·\s*/, "");
-    name?.remove();
-    const label = document.createElement("p");
-    label.className = "panel-day";
-    label.textContent = text;
-    copy.prepend(label);
+    // Skrytá mapa v panelu by se s loading="lazy" začala načítat až při zobrazení a s
+    // decoding="async" by se ukázala o snímek později než rámeček (obojí probliká).
+    for (const image of copy.querySelectorAll(".map img")) {
+      image.loading = "eager";
+      image.decoding = "sync";
+      image.decode?.().catch(() => {});
+    }
+    // Panel nemá nadpis (čtený den je vidět v obsahu i v textu); pod mapou zůstane jen zdroj (OpenStreetMap).
+    copy.querySelector("figcaption > .map-name")?.remove();
     holder.append(copy);
     return copy;
   };
@@ -77,9 +78,6 @@
   const copyPhotos = (buttons, text) => {
     const copy = document.createElement("figure");
     copy.className = "panel-map panel-gallery";
-    const label = document.createElement("p");
-    label.className = "panel-day";
-    label.textContent = text;
     const grid = document.createElement("ul");
     grid.className = "panel-grid";
     for (const button of buttons) {
@@ -91,7 +89,7 @@
       item.append(thumb);
       grid.append(item);
     }
-    copy.append(label, grid);
+    copy.append(grid);
     holder.append(copy);
     return copy;
   };
@@ -119,105 +117,85 @@
   }
   if (panel && holder.children.length) panel.prepend(holder);
 
-  // Přepínače nahoře v panelu (od širokého monitoru): Mapa / Galerie / Obojí a Celá cesta / Den.
-  // Nabídne se jen to, co cesta má; volba platí i při čtení dalších dnů.
-  // Obojí (mapa nahoře, náhledy fotek pod ní) jen v dost vysokém panelu.
-  const offer = {
-    mapa: { cela: Boolean(overall), den: maps.size > 0 },
-    galerie: { cela: Boolean(overallGallery), den: galleries.size > 0 },
-  };
-  offer.oboji = {
-    cela: offer.mapa.cela && offer.galerie.cela,
-    den: offer.galerie.den && (offer.mapa.den || offer.mapa.cela),
-  };
-  const roomy = () => {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    // Výška celého panelu (ne jen jeho obsahu, ten závisí na umístění přepínačů).
-    return panel.clientHeight >= 60 * rem && holder.clientWidth >= 25 * rem;
-  };
-  const hasMode = (m) => (offer[m].cela || offer[m].den) && (m !== "oboji" || roomy());
-  // Volba čtenáře (dokud žádnou neudělal, začne se na Obojí, když je, jinak na mapě);
-  // když Obojí přestane být k dispozici (menší okno), platí poslední Mapa nebo Galerie.
-  const choice = { mode: null, single: offer.mapa.cela || offer.mapa.den ? "mapa" : "galerie", scope: "den" };
-  const switches = document.createElement("div");
-  switches.className = "panel-switch";
-  const makeGroup = (key, options, label) => {
-    const group = document.createElement("div");
-    group.className = "panel-switch-group";
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", label);
-    for (const [value, text] of options) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.key = key;
-      button.dataset.value = value;
-      button.textContent = text;
-      button.addEventListener("click", () => {
-        choice[key] = value;
-        if (key === "mode" && value !== "oboji") choice.single = value;
-        current = null;
-        update();
-      });
-      group.append(button);
-    }
-    switches.append(group);
-    return group;
-  };
-  // Mapa / Galerie je vpravo, aby nepřeskakovala, když se Celá cesta / Den skryje.
-  const scopeGroup = makeGroup("scope", [["cela", "Celá cesta"], ["den", "Den"]], "Pro jakou část cesty");
-  const modeGroup = makeGroup("mode", [["mapa", "Mapa"], ["galerie", "Galerie"], ["oboji", "Obojí"]], "Co ukázat v panelu");
-  const useSwitch = panel && (offer.galerie.cela || offer.galerie.den || (offer.mapa.cela && offer.mapa.den));
-  if (useSwitch) {
-    panel.prepend(switches);
-    panel.classList.add("s-prepinacem");
-  }
-  const refreshSwitch = () => {
-    const modes = ["mapa", "galerie", "oboji"].filter(hasMode);
-    let mode = choice.mode ?? (modes.includes("oboji") ? "oboji" : choice.single);
-    if (!modes.includes(mode)) mode = modes.includes(choice.single) ? choice.single : modes[0];
-    const scopes = offer[mode];
-    const scope = scopes[choice.scope] ? choice.scope : choice.scope === "den" ? "cela" : "den";
-    for (const button of switches.querySelectorAll("button")) {
-      const { key, value } = button.dataset;
-      button.hidden = key === "mode" ? !modes.includes(value) : !scopes[value];
-      button.setAttribute("aria-pressed", String(key === "mode" ? value === mode : value === scope));
-    }
-    modeGroup.hidden = modes.length < 2;
-    scopeGroup.hidden = !(scopes.cela && scopes.den);
-    // Nadpis dne vedle přepínačů; když by se mu nevešel, jde obsah panelu pod ně.
-    const width = switches.offsetWidth;
-    panel.style.setProperty("--switch-w", `${width}px`);
-    panel.classList.toggle("prepinace-nad", holder.clientWidth - width < 160);
-    return { mode, scope };
-  };
-  // Obojí: jedna skládaná položka panelu, do které se zkopíruje mapa a náhledy.
-  const both = document.createElement("figure");
-  both.className = "panel-map oboji";
-  if (useSwitch) holder.append(both);
-  const combine = (map, gallery, text) => {
-    if (!map || !gallery) return map ?? gallery;
-    if (both.dataset.key !== `${text}|${[...holder.children].indexOf(map)}`) {
-      both.dataset.key = `${text}|${[...holder.children].indexOf(map)}`;
-      const label = document.createElement("p");
-      label.className = "panel-day";
-      label.textContent = text;
+  // Co panel ukazuje (od širokého monitoru): v úvodu mapu celé trasy a všechny fotky,
+  // u dne jeho mapu (jinak mapu celé trasy) a jeho fotky; mapa nahoře, náhledy pod ní
+  // (posouvají se). Dvě tlačítka v rohu obsahu zapínají a vypínají mapu a galerii;
+  // když jsou vypnuté obě, panel zmizí a text se rozšíří. Volba platí i na dalších stránkách.
+  const hasMap = Boolean(overall) || maps.size > 0;
+  const hasGallery = Boolean(overallGallery);
+  const show = { mapa: true, galerie: true };
+  try {
+    Object.assign(show, JSON.parse(localStorage.getItem("cestopisy-panel")) ?? {});
+  } catch { /* bez uložené volby */ }
+  const mapFor = (section) => (section === article ? overall : maps.get(section.id) ?? overall);
+  const galleryFor = (section) => (section === article ? overallGallery : galleries.get(section.id));
+
+  // Mapa a galerie spolu: pro každý den (a úvod) vlastní skládaná položka panelu s kopií
+  // mapy a náhledů, připravená hned při načtení. Přepnutí dne je pak stejné prolnutí jako
+  // u ostatních položek; přestavění jedné položky za běhu (nové kopie obrázků) v Safari
+  // na chvíli ukázalo prázdný rámeček.
+  const combined = new Map();
+  const combine = (map, gallery, key) => {
+    if (!map || !gallery) return map ?? gallery ?? null;
+    if (!combined.has(key)) {
+      const both = document.createElement("figure");
+      both.className = "panel-map oboji";
       both.style.setProperty("--r", map.style.getPropertyValue("--r"));
-      both.replaceChildren(label, ...[...map.querySelectorAll(":scope > .map, :scope > figcaption")].map((part) => part.cloneNode(true)),
+      both.append(...[...map.querySelectorAll(":scope > .map, :scope > figcaption")].map((part) => part.cloneNode(true)),
         gallery.querySelector(".panel-grid").cloneNode(true));
+      for (const image of both.querySelectorAll("img")) image.loading = "eager";
+      holder.append(both);
+      combined.set(key, both);
     }
-    return both;
+    return combined.get(key);
   };
-  if (useSwitch) {
-    new ResizeObserver(() => { if (side.matches) { current = null; update(); } }).observe(holder);
+  if (panel) for (const section of allSections) combine(mapFor(section), galleryFor(section), section.id);
+
+  const toc = article.querySelector(".toc");
+  const buttons = document.createElement("div");
+  buttons.className = "panel-buttons";
+  buttons.setAttribute("role", "group");
+  buttons.setAttribute("aria-label", "Co ukázat v panelu vedle textu");
+  const icons = {
+    mapa: '<path d="M7 4 2.5 5.8v14L7 18l6 2 4.5-1.8v-14L13 6 7 4Z"/><path d="M7 4v14M13 6v14"/>',
+    galerie: '<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m3.5 17.5 5-5 4 4 3-3 5 5"/>',
+  };
+  const svgNS = "http://www.w3.org/2000/svg";
+  for (const [key, label, offered] of [["mapa", "Mapa", hasMap], ["galerie", "Galerie", hasGallery]]) {
+    if (!offered) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.key = key;
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = icons[key];
+    button.append(svg);
+    // Fokus tlačítka by na ultrawide posunul pás na začátek (obsah je v něm přilepený vlevo).
+    button.addEventListener("mousedown", (event) => event.preventDefault());
+    button.addEventListener("click", () => {
+      show[key] = !show[key];
+      try { localStorage.setItem("cestopisy-panel", JSON.stringify(show)); } catch { /* jen pro tuto stránku */ }
+      // Když panel zmizí nebo se vrátí, text se přeskládá: čtený den zůstane na svém místě
+      // (na ultrawide se posune k levému okraji pásu).
+      const anchor = current && current !== article ? current : null;
+      const before = anchor?.getBoundingClientRect();
+      current = null;
+      update();
+      fit();
+      if (anchor && anchor.getClientRects().length) {
+        const after = anchor.getBoundingClientRect();
+        if (ultra.matches) reveal(anchor.id, false); // den začne hned vedle panelu (nebo obsahu)
+        else scrollBy(0, after.top - before.top);
+      }
+      current = null;
+      update();
+    });
+    buttons.append(button);
   }
-
-  // Ukazatel, kolik z pásu je přečteno (vidět jen na ultrawide).
-  const progress = document.createElement("div");
-  progress.className = "trip-progress";
-  progress.setAttribute("aria-hidden", "true");
-  progress.append(document.createElement("span"));
-  panel?.append(progress);
-
+  if (panel && toc && buttons.children.length) toc.prepend(buttons);
   // Šířka pásu, kterou nezakrývá obsah a panel vlevo.
   const stripStart = () => (panel ? panel.getBoundingClientRect().right : article.getBoundingClientRect().left);
   const stripWidth = () => article.getBoundingClientRect().right - stripStart();
@@ -227,7 +205,6 @@
     // Aktuální je poslední oddíl, jehož nadpis je v horní třetině okna (jinak úvod);
     // v pásu ultrawide ten, jehož nadpis je v levé pětině viditelného textu.
     const wide = ultra.matches;
-    const range = article.scrollWidth - article.clientWidth;
     const limit = wide ? stripStart() + stripWidth() * 0.2 : innerHeight * 0.33;
     let active = article;
     for (const section of visibleSections().slice(1)) {
@@ -235,26 +212,20 @@
       if ((wide ? box.left : box.top) < limit) active = section;
       else break;
     }
-    progress.firstChild.style.width = wide && range > 0 ? `${(100 * article.scrollLeft) / range}%` : "0";
     if (active === current) return;
     current = active;
     for (const [id, link] of links) {
       if (id === active.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
-    // Mapa čteného dne; v úvodu, u dne bez mapy a u oddílu Trasa úvodní fotka,
-    // od širokého monitoru mapa celé trasy, je-li.
-    let visible = maps.get(active.id) ?? (side.matches ? overall : null);
-    if (side.matches && useSwitch) {
-      const { mode, scope } = refreshSwitch();
-      const dayName = active === article ? "Úvod" : active.textContent;
-      if (mode === "galerie") {
-        visible = scope === "cela" ? overallGallery : galleries.get(active.id) ?? null;
-      } else if (mode === "oboji") {
-        visible = scope === "cela"
-          ? combine(overall, overallGallery, "Celá cesta")
-          : combine(maps.get(active.id) ?? overall, galleries.get(active.id), dayName);
-      } else if (scope === "cela") visible = overall;
+    // Bez širokého monitoru jen mapa čteného dne (jinak úvodní fotka). Na širokém mapa
+    // a fotky čteného oddílu podle tlačítek; když není co ukázat, úvodní fotka.
+    for (const button of buttons.children) button.setAttribute("aria-pressed", String(show[button.dataset.key]));
+    const off = side.matches && panel && !(show.mapa && hasMap) && !(show.galerie && hasGallery) && buttons.children.length > 0;
+    article.classList.toggle("bez-panelu", Boolean(off));
+    let visible = maps.get(active.id) ?? null;
+    if (side.matches && !off) {
+      visible = combine(show.mapa ? mapFor(active) : null, show.galerie ? galleryFor(active) : null, active.id);
     }
     for (const map of holder.children) map.classList.toggle("zobrazena", map === visible);
     panel?.classList.toggle("s-mapou", Boolean(visible));
@@ -267,7 +238,16 @@
   // před oddílem (oddělovač sloupců) se schová právě za okraj panelu.
   const gap = () => (content ? parseFloat(getComputedStyle(content).columnGap) / 2 - 1 : 0) || 0;
   // Svisle (široký monitor) stejně: pod posledním oddílem tolik místa, aby dojel nahoru.
+  // Výška patičky pro poslední řádek mřížky (style.css, sekce 13): panel zůstane nahoře,
+  // patička se vysune přes něj.
+  const footer = document.querySelector(".site-footer");
+  const pata = () => {
+    if (footer && side.matches && !ultra.matches) article.style.setProperty("--pata", `${footer.getBoundingClientRect().height}px`);
+    else article.style.removeProperty("--pata");
+  };
+  if (footer) new ResizeObserver(pata).observe(footer);
   const fit = () => {
+    pata();
     if (!content) return;
     content.style.marginRight = "";
     content.style.marginBottom = "";
