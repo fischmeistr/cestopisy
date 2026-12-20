@@ -31,7 +31,7 @@
   const panel = article.querySelector(".trip-panel");
   const holder = document.createElement("div");
   holder.className = "panel-maps";
-  const copyMap = (figure, text) => {
+  const copyMap = (figure) => {
     const copy = document.createElement("figure");
     copy.className = "panel-map";
     // Poměr stran obrázku mapy: style.css podle něj zmenší rámeček i s mapou.
@@ -42,28 +42,28 @@
     }
     // Skrytá mapa v panelu by se s loading="lazy" začala načítat až při zobrazení a s
     // decoding="async" by se ukázala o snímek později než rámeček (obojí probliká).
-    for (const image of copy.querySelectorAll(".map img")) {
-      image.loading = "eager";
-      image.decoding = "sync";
-      image.decode?.().catch(() => {});
-    }
+    // Načte se předem, ale jen na širokém monitoru (loadPanel níže).
+    for (const image of copy.querySelectorAll(".map img")) image.dataset.predem = "sync";
     // Panel nemá nadpis (čtený den je vidět v obsahu i v textu); pod mapou zůstane jen zdroj (OpenStreetMap).
     copy.querySelector("figcaption > .map-name")?.remove();
     holder.append(copy);
     return copy;
   };
-  if (article.classList.contains("rozvrzeni-mapy")) {
-    for (const day of days) {
-      const figure = day.nextElementSibling;
-      if (figure?.classList.contains("map-figure")) maps.set(day.id, copyMap(figure, day.textContent));
+  // Mapa pod nadpisem dne (## i podnadpisem ### nebo ####) patří ke dni, ve kterém je.
+  // Do panelu jde první mapa dne a v textu se schová (třída v-panelu, style.css);
+  // ostatní mapy dne (a mapy v úvodu) zůstanou v textu.
+  let day = null;
+  for (const part of prose.children) {
+    if (days.includes(part)) day = part;
+    else if (day && !maps.has(day.id) && part.classList.contains("map-figure")) {
+      maps.set(day.id, copyMap(part));
+      part.classList.add("v-panelu");
     }
-    document.documentElement.classList.add("denni-mapy");
   }
   // Mapa celé trasy (jen obrázek, vložená mapa by se načítala dvakrát): na širokém monitoru
   // v panelu všude, kde není mapa dne, místo úvodní fotky.
   const routeFigure = article.querySelector(".route > .map-figure:has(.map img)");
-  const overall = routeFigure ? copyMap(routeFigure, "Celá trasa") : null;
-  overall?.classList.add("celkova");
+  const overall = routeFigure ? copyMap(routeFigure) : null;
   // Pak je mapa na konci zbytečná: style.css ji skryje (dialog zvětšení
   // zůstává, otevírá ho tlačítko v panelu), a když v Trase nic jiného není, i celý oddíl.
   routeFigure?.classList.add("v-panelu");
@@ -75,7 +75,7 @@
   // Galerie z textu se pak schovají (style.css), jejich zvětšení otevírají náhledy v panelu.
   // Nabízí se jen u cesty, která nějakou galerii má; úvodní fotka patří do všech fotek.
   const galleries = new Map();
-  const copyPhotos = (buttons, text) => {
+  const copyPhotos = (buttons) => {
     const copy = document.createElement("figure");
     copy.className = "panel-map panel-gallery";
     const grid = document.createElement("ul");
@@ -110,10 +110,8 @@
       byDay.get(day).push(...photos);
       all.push(...photos);
     }
-    for (const [section, buttons] of byDay) {
-      galleries.set(section.id, copyPhotos(buttons, section === article ? "Úvod" : section.textContent));
-    }
-    overallGallery = copyPhotos(all, "Všechny fotky");
+    for (const [section, buttons] of byDay) galleries.set(section.id, copyPhotos(buttons));
+    overallGallery = copyPhotos(all);
   }
   if (panel && holder.children.length) panel.prepend(holder);
 
@@ -123,10 +121,15 @@
   // když jsou vypnuté obě, panel zmizí a text se rozšíří. Volba platí i na dalších stránkách.
   const hasMap = Boolean(overall) || maps.size > 0;
   const hasGallery = Boolean(overallGallery);
+  const toc = article.querySelector(".toc");
+  // Tlačítka jsou v rohu obsahu dnů. Cesta bez obsahu (bez nadpisů dnů) je nemá, a proto
+  // ani nepřebírá volbu z jiné stránky: ukáže mapu i galerii (jinak by je nešlo vrátit).
   const show = { mapa: true, galerie: true };
-  try {
-    Object.assign(show, JSON.parse(localStorage.getItem("cestopisy-panel")) ?? {});
-  } catch { /* bez uložené volby */ }
+  if (toc) {
+    try {
+      Object.assign(show, JSON.parse(localStorage.getItem("cestopisy-panel")) ?? {});
+    } catch { /* bez uložené volby */ }
+  }
   const mapFor = (section) => (section === article ? overall : maps.get(section.id) ?? overall);
   const galleryFor = (section) => (section === article ? overallGallery : galleries.get(section.id));
 
@@ -143,7 +146,7 @@
       both.style.setProperty("--r", map.style.getPropertyValue("--r"));
       both.append(...[...map.querySelectorAll(":scope > .map, :scope > figcaption")].map((part) => part.cloneNode(true)),
         gallery.querySelector(".panel-grid").cloneNode(true));
-      for (const image of both.querySelectorAll("img")) image.loading = "eager";
+      for (const image of both.querySelectorAll("img")) image.dataset.predem ||= "ano";
       holder.append(both);
       combined.set(key, both);
     }
@@ -151,7 +154,20 @@
   };
   if (panel) for (const section of allSections) combine(mapFor(section), galleryFor(section), section.id);
 
-  const toc = article.querySelector(".toc");
+  // Obrázky panelu (mapy, náhledy u mapy) se načtou předem, aby přepnutí dne neproblikávalo.
+  // Pod širokým monitorem je panel skrytý, tam se nenačítají vůbec (zbytečná data na mobilu).
+  const loadPanel = () => {
+    if (!side.matches) return;
+    for (const image of holder.querySelectorAll("img[data-predem]")) {
+      image.loading = "eager";
+      if (image.dataset.predem === "sync") {
+        image.decoding = "sync";
+        image.decode?.().catch(() => {});
+      }
+      delete image.dataset.predem;
+    }
+  };
+  loadPanel();
   const buttons = document.createElement("div");
   buttons.className = "panel-buttons";
   buttons.setAttribute("role", "group");
@@ -162,7 +178,7 @@
   };
   const svgNS = "http://www.w3.org/2000/svg";
   for (const [key, label, offered] of [["mapa", "Mapa", hasMap], ["galerie", "Galerie", hasGallery]]) {
-    if (!offered) continue;
+    if (!offered || !panel || !toc) continue;
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.key = key;
@@ -195,7 +211,7 @@
     });
     buttons.append(button);
   }
-  if (panel && toc && buttons.children.length) toc.prepend(buttons);
+  if (buttons.children.length) toc.prepend(buttons);
   // Šířka pásu, kterou nezakrývá obsah a panel vlevo.
   const stripStart = () => (panel ? panel.getBoundingClientRect().right : article.getBoundingClientRect().left);
   const stripWidth = () => article.getBoundingClientRect().right - stripStart();
@@ -223,10 +239,10 @@
     for (const button of buttons.children) button.setAttribute("aria-pressed", String(show[button.dataset.key]));
     const off = side.matches && panel && !(show.mapa && hasMap) && !(show.galerie && hasGallery) && buttons.children.length > 0;
     article.classList.toggle("bez-panelu", Boolean(off));
-    let visible = maps.get(active.id) ?? null;
-    if (side.matches && !off) {
-      visible = combine(show.mapa ? mapFor(active) : null, show.galerie ? galleryFor(active) : null, active.id);
-    }
+    // Panel je vidět jen na širokém monitoru, pod ním nic neukazuje.
+    const visible = side.matches && !off
+      ? combine(show.mapa ? mapFor(active) : null, show.galerie ? galleryFor(active) : null, active.id)
+      : null;
     for (const map of holder.children) map.classList.toggle("zobrazena", map === visible);
     panel?.classList.toggle("s-mapou", Boolean(visible));
   };
@@ -297,7 +313,7 @@
   placeLead();
   addEventListener("resize", () => { fit(); update(); });
   ultra.addEventListener("change", () => { placeLead(); current = null; fit(); update(); });
-  side.addEventListener("change", () => { current = null; fit(); update(); });
+  side.addEventListener("change", () => { loadPanel(); current = null; fit(); update(); });
 
   // Ultrawide: odkaz z obsahu posune pás tak, aby oddíl začínal hned vedle panelu
   // (prohlížeč by ho jen nejkratší cestou dostal někam do okna).

@@ -561,8 +561,8 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
 
 /* 13. Široký monitor ------------------------------------------------------- */
 /* Pod 90rem (cca 1440 px) zůstává rozvržení jako výše.
-   Stránka cesty má od 90rem u obou rozvržení (rozvrzeni-okraj, rozvrzeni-mapy)
-   vlevo obsah a panel; u rozvrzeni-mapy ukazuje panel mapu čteného dne. */
+   Stránka cesty má od 90rem vlevo obsah dnů a panel: mapa čteného dne (jinak mapa celé trasy) a jeho fotky,
+   když není co ukázat, úvodní fotka. */
 @media (min-width: 90rem) {
   :root { --page-width: 104rem; --maps-width: 120rem; }
 
@@ -641,7 +641,7 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .trip.trip .trip-panel .hero img {
     width: 100%; max-width: min(100%, var(--w, 100%)); height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius);
   }
-  /* Mapa nebo galerie: celá (neořízne se) s názvem dne nebo „Celá trasa“ */
+  /* Mapa, galerie nebo obojí pod sebou (položky skládá static/cesta.js); mapa se neořízne */
   .panel-maps { display: block; position: absolute; inset: 2rem 2rem 2.5rem calc(var(--uw-toc) + 2rem); container-type: size; isolation: isolate; z-index: 1; }
   /* Přechod: nová položka (neprůhledná) se prolne nahoře přes starou, ta zmizí až pod ní.
      Dvě poloprůhledné položky různé velikosti přes sebe by problikly. */
@@ -656,17 +656,17 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .panel-map .map img { width: 100%; height: auto; }
   .panel-map .map-frame { flex: 1; aspect-ratio: auto; }
   .panel-map > figcaption { margin: 0; }
-  /* Se skriptem jsou mapy dnů v panelu; v textu zůstane jen jejich zvětšení */
-  .denni-mapy .trip .prose > .map-figure > :not(.lightbox) { display: none; }
-  .denni-mapy .trip .prose > .map-figure { margin: 0; }
+  /* Se skriptem je první mapa každého dne v panelu; v textu zůstane jen její zvětšení */
+  .trip.trip .prose > .map-figure.v-panelu > :not(.lightbox) { display: none; }
+  .trip.trip .prose > .map-figure.v-panelu { margin: 0; }
 
-  /* Obsah: svislý seznam u levého okraje (v panelu, nebo vedle něj) */
-  .trip.trip .toc {
-    position: absolute; inset: 0 auto 0 0; z-index: 4; width: var(--uw-toc); max-height: none; margin: 0;
-    padding: 2.5rem 1.5rem; overflow-y: auto; border-radius: 0; background: var(--bg); border-right: 1px solid var(--line);
-  }
+  /* Obsah: svislý seznam u levého okraje, drží se při čtení (přes levou část panelu) */
   .trip.trip .trip-text { display: contents; }
-  .trip.trip .trip-text > .toc { position: sticky; top: 0; grid-column: 1; grid-row: 1 / -1; align-self: start; height: 100vh; }
+  .trip.trip .toc {
+    position: sticky; inset: 0 auto 0 0; z-index: 4; grid-column: 1; grid-row: 1 / -1; align-self: start;
+    width: var(--uw-toc); height: 100vh; margin: 0; padding: 2.5rem 1.5rem; overflow-y: auto;
+    background: var(--bg); border-right: 1px solid var(--line);
+  }
   .trip.trip .toc ol { display: block; border-left: 2px solid var(--line); }
   .trip.trip .toc a { display: block; margin-left: -2px; padding: 0.3rem 0 0.3rem 1rem; border-left: 2px solid transparent; }
   .trip.trip .toc a[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 600; }
@@ -691,8 +691,6 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .trip.trip .route.jen-celkova > h2 { display: none; }
   .trip.trip:has(.route.jen-celkova) .toc li:has(> a[href="#trasa"]) { display: none; }
 
-  /* Galerie v panelu (static/cesta.js).
-     Galerie z textu se schovají, zůstanou jen jejich zvětšení. */
   /* Dvě tlačítka v pravém horním rohu obsahu: mapa a galerie v panelu zapnout / vypnout */
   .trip.trip .panel-buttons { display: flex; position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .panel-buttons button {
@@ -710,6 +708,8 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   /* Široký monitor (na ultrawide je místo toho pás, třída uvod-v-pasu): text uprostřed */
   .trip.trip.bez-panelu:not(.uvod-v-pasu) > :is(.trip-head, .trip-stats, .trip-intro),
   .trip.trip.bez-panelu:not(.uvod-v-pasu) .trip-content { justify-self: center; width: min(100%, 52rem); }
+  /* Galerie v panelu (static/cesta.js).
+     Galerie z textu se schovají, zůstanou jen jejich zvětšení. */
   .trip.trip .panel-gallery { display: flex; flex-direction: column; }
   /* Galerie sahá až k dolnímu rámu panelu: náhledy při posouvání zajíždějí pod něj */
   .trip.trip .panel-map:has(> .panel-grid) { bottom: -2.5rem; }
@@ -768,8 +768,8 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
 /* 14. Ultrawide ------------------------------------------------------------ */
 /* Jen stránka cesty. Stránka neroluje dolů: text teče do sloupců vysokých
    jako okno a celá cesta je pás, který se posouvá do strany (kolečko myši
-   a klávesy převádí static/cesta.js). Vlevo zůstává obsah a panel s úvodní
-   fotkou, u cesty s denními mapami s mapou právě čteného dne.
+   a klávesy převádí static/cesta.js). Vlevo zůstává obsah a panel stejný
+   jako na širokém monitoru (sekce 13).
    Mřížka <article>: obsah | panel | hlavička, km/dny a úvod | text ve sloupcích. */
 @media (min-width: 140rem) and (min-aspect-ratio: 21/10) {
   :root { --uw-panel: 33vw; }
@@ -789,7 +789,7 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
 
   /* Panel (sekce 13) se drží vlevo a přes celou výšku */
   .trip.trip .trip-panel { left: 0; align-self: stretch; height: 100%; }
-  .trip.trip .trip-text > .toc { left: 0; align-self: stretch; height: 100%; }
+  .trip.trip .toc { left: 0; align-self: stretch; height: 100%; }
 
   /* Hlavička a km/dny v prvním sloupci pásu */
   .trip.trip > .trip-head { grid-column: 3; grid-row: 1; width: auto; max-width: none; margin: 0; padding: 2.5rem 0 0 3rem; }
