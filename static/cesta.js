@@ -350,7 +350,7 @@
   // Ultrawide: klávesy pro posun o kus nebo o celou šířku textu.
   addEventListener("keydown", (event) => {
     if (!ultra.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (document.querySelector(".lightbox:popover-open")) return;
+    if (document.querySelector(".lightbox:popover-open, .viewer:popover-open")) return;
     if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
     if (event.key === " " && event.target.closest?.("button, a, summary")) return; // mezerník stiskne tlačítko
     const page = stripWidth() * 0.9;
