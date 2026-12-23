@@ -262,8 +262,18 @@
     else article.style.removeProperty("--pata");
   };
   if (footer) new ResizeObserver(pata).observe(footer);
+  // Šířka posuvníku: 0, když se jen překrývá přes obsah, jinak asi 15 px podle nastavení systému.
+  // O ni se zmenší pravé odsazení náhledů v panelu, aby fotky lícovaly s mapou.
+  const scrollbar = () => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position: absolute; visibility: hidden; width: 100px; height: 0; overflow-y: auto; scrollbar-gutter: stable";
+    document.body.append(probe);
+    article.style.setProperty("--posuvnik", `${probe.offsetWidth - probe.clientWidth}px`);
+    probe.remove();
+  };
   const fit = () => {
     pata();
+    scrollbar();
     if (!content) return;
     content.style.marginRight = "";
     content.style.marginBottom = "";

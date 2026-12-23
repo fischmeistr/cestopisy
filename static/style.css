@@ -497,7 +497,7 @@ body.vzhled-eskapady {
   --font-body: "Source Serif 4", Georgia, serif; --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-ui: "Barlow", system-ui, sans-serif;
 }
-body.vzhled-eskapady .site-header { padding-top: 14px; border-bottom: 0; background: var(--stripes) top / 100% 14px no-repeat; }
+body.vzhled-eskapady .site-header { padding-top: 14px; background: var(--stripes) top / 100% 14px no-repeat; }
 body.vzhled-eskapady .site-footer { padding-top: calc(var(--space-m) + 9px); border-top: 0; background: var(--stripes) top / 100% 9px no-repeat; }
 body.vzhled-eskapady :is(.brand, .site-nav ul, .meta, .tags, figcaption, .gallery .caption, .card-title, .prose > h2, .route h2) {
   font-family: var(--font-head); text-transform: uppercase;
@@ -507,7 +507,7 @@ body.vzhled-eskapady .site-nav ul { font-size: 1rem; font-weight: 700; letter-sp
 body.vzhled-eskapady .site-nav a { border-bottom-width: 3px; }
 body.vzhled-eskapady .site-nav a[aria-current] { color: var(--accent); }
 body.vzhled-eskapady .meta { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); }
-body.vzhled-eskapady h1 { font: 800 clamp(3.2rem, 2rem + 6vw, 7.5rem)/0.88 var(--font-head); text-transform: uppercase; letter-spacing: -0.01em; }
+body.vzhled-eskapady h1 { font: 800 clamp(3.2rem, 2rem + 6vw, 7.5rem)/1 var(--font-head); text-transform: uppercase; letter-spacing: -0.01em; }
 body.vzhled-eskapady .lead { font-family: var(--font-body); }
 body.vzhled-eskapady .page-head .count {
   display: inline-block; margin-top: var(--space-m); padding: 0.2rem 0.7rem; border-radius: 3px;
@@ -720,7 +720,7 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .trip.trip .trip-text { display: contents; }
   .trip.trip .toc {
     position: sticky; inset: 0 auto 0 0; z-index: 4; grid-column: 1; grid-row: 1 / -1; align-self: start;
-    width: var(--uw-toc); height: 100vh; margin: 0; padding: 2.5rem 1.5rem; overflow-y: auto;
+    width: var(--uw-toc); height: 100vh; margin: 0; padding: 2.5rem 1.5rem 2.5rem 2rem; overflow-y: auto; /* vlevo lícuje s logem */
     background: var(--bg); border-right: 1px solid var(--line);
   }
   .trip.trip .toc ol { display: block; border-left: 2px solid var(--line); }
@@ -730,12 +730,17 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   /* Text vpravo: řádky nejvýš 46rem, fotky v textu (galerie jsou v panelu) */
   .trip.trip > :is(.trip-head, .trip-stats, .trip-intro) { grid-column: 3; width: auto; max-width: none; margin: 0; padding-inline: 3rem; }
   .trip.trip > .trip-head { grid-row: 1; padding-top: 2.5rem; }
-  .trip.trip > .trip-stats { grid-row: 2; align-self: start; margin-top: 1.5rem; }
+  /* Velký nadpis Eskapád podle šířky sloupce, aby se dlouhé slovo nezalomilo uprostřed */
+  body.vzhled-eskapady .trip.trip .trip-head { container-type: inline-size; }
+  body.vzhled-eskapady .trip.trip .trip-head h1 { font-size: clamp(3.2rem, 20cqi, 7.5rem); }
+  .trip.trip > .trip-stats { grid-row: 2; align-self: start; max-width: 46rem; margin: 1.5rem 3rem 0; padding: 0; }
   .trip.trip > .trip-intro { grid-row: 3; display: block; padding-top: 1.5rem; }
   .trip.trip .trip-content { grid-column: 3; grid-row: 4; min-width: 0; padding: 0 3rem 3rem; }
   .trip.trip :is(.trip-head, .trip-intro, .prose) > * { max-width: 46rem; margin-inline: 0; }
   .trip.trip .prose { display: block; }
-  .trip.trip :is(.prose, .trip-intro) > :is(.figure, .gallery, .map-figure) { float: none; width: auto; max-width: min(46rem, var(--w, 46rem)); margin-block: 0.4rem 1.3rem; }
+  .trip.trip :is(.prose, .trip-intro) > :is(.figure, .gallery, .map-figure) { justify-self: normal; float: none; width: auto; max-width: min(46rem, var(--w, 46rem)); margin-block: 0.4rem 1.3rem; }
+  /* Fotka na výšku se vejde do okna jako na menších obrazovkách (--r = šířka / výška) */
+  .trip.trip :is(.prose, .trip-intro) > .figure { max-width: min(46rem, var(--w, 46rem), 85vh * var(--r, 1.5)); }
   .trip.trip .route { width: auto; max-width: 46rem; margin: 0; }
   .trip.trip .trip-written { width: auto; max-width: 46rem; margin: 0 0 2rem; }
   .trip.trip .route-maps { grid-template-columns: 1fr; }
@@ -775,7 +780,7 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .panel-map.oboji .panel-grid { flex: 1; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); margin-top: 0.6rem; }
   .panel-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; align-content: start;
-    min-height: 0; margin: 0; padding: 0 0.3rem 2.5rem 0; overflow-y: auto; list-style: none;
+    min-height: 0; margin: 0 -1.2rem 0 0; padding: 0 calc(1.2rem - var(--posuvnik, 0px)) 2.5rem 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; /* posuvník (šířku dává cesta.js) je vedle fotek, ty lícují s mapou */
   }
   .panel-grid li { margin: 0; }
   .panel-grid .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
@@ -786,7 +791,7 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   /* Treky: úvodní fotka a náhledy jako polaroidy, stejně jako v textu */
   /* Stín polaroidů (rozmazání 28 px, posun 10 px dolů) se musí vejít do posuvné mřížky, jinak
      ho její okraj usekne: dost místa kolem, záporné okraje drží fotky zarovnané s mapou. */
-  body.vzhled-denik .panel-grid { gap: 1.1rem; padding: 1.2rem 1.8rem 5.1rem; margin-inline: -1.8rem; }
+  body.vzhled-denik .panel-grid { gap: 1.1rem; padding: 1.2rem calc(1.8rem - var(--posuvnik, 0px)) 5.1rem 1.8rem; margin-inline: -1.8rem; }
   /* Při posouvání by horní okraj mřížky ořízl fotky a jejich stín ostrou čarou: horní okraj
      se proto plynule ztrácí. Pruh vpravo (s posuvníkem) zůstává celý vidět. */
   body.vzhled-denik .panel-grid {
@@ -882,7 +887,7 @@ body.vzhled-eskapady .trip-stats b { margin-right: 0.2rem; font: 800 2.4rem/1.1 
   .trip.trip .prose > h2, .trip.trip .route { break-before: column; }
   .trip.trip .prose > h2 { break-after: avoid; margin-top: 0; }
   .trip.trip .prose > :is(.figure, .gallery, .map-figure) { float: none; width: auto; max-width: var(--w, none); margin: 0.4rem 0 1.3rem; }
-  .trip.trip .prose > .figure { break-inside: avoid; }
+  .trip.trip .prose > .figure { break-inside: avoid; max-width: min(100%, var(--w, 100%), 60vh * var(--r, 1.5)); }
   .trip.trip .prose > .figure img { max-height: 60vh; object-fit: contain; }
   .trip.trip .prose > .gallery { display: flex; --row: 9rem; }
   .trip.trip .prose > .gallery::after { display: block; }
