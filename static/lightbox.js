@@ -82,7 +82,8 @@
       image.draggable = false;
       slide.append(image);
       const text = box.querySelector("span").textContent;
-      if (text) element("figcaption", "", slide).textContent = text;
+      // Ne <figcaption>: ten má v každém vzhledu vlastní barvu pro světlou stránku.
+      if (text) element("p", "viewer-caption", slide).textContent = text;
     }
     counter = element("p", "viewer-count", viewer);
     prev = button("viewer-prev", "Předchozí fotka", "‹", () => show(index - 1));
